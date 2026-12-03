@@ -3,7 +3,7 @@
 *English · [Français](README.fr.md)*
 
 **Brew the coffee, not the performance.** A loading modal where a Litha Espresso machine fills a glass while your app loads.
-Plain JavaScript, no framework, no dependency, about **12 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
+Plain JavaScript, no framework, no dependency, about **16 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
 
 - Indeterminate loading **and** real progress from 0 to 100 %
 - Four drinks: espresso, lungo, cappuccino, latte, with a rippling surface, steam while pouring, last drops and latte art
@@ -73,9 +73,45 @@ const response = await loader.fetch('/big-file.zip')
 | `cancelable` | boolean | `false` | Cancel button, and Escape cancels |
 | `reducedMotion` | `'auto' \| true` | `'auto'` | `'auto'` follows the system setting; `true` always reduces motion |
 | `colorScheme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `'auto'` follows the system light/dark setting; the others force it |
+| `machine` | `'modern' \| 'silver' \| 'classic'` | `'modern'` | Machine look, see [Styles](#styles-machines-and-containers) |
+| `cup` | `'glass' \| 'ribbed' \| 'mug' \| 'cup' \| 'latte'` | `'glass'` | Container, see [Styles](#styles-machines-and-containers) |
 | `scene` | `'machine' \| 'closeup'` | `'machine'` | Front view of the modern machine, or a 2.5D close-up of the cup under the portafilter |
 | `logo` | string | — | Close-up scene: image URL printed on the cup (http(s), relative or `data:image`); otherwise a text badge from `brand` |
 | `container` | HTMLElement | `document.body` | Where the component is attached |
+
+## Styles: machines and containers
+
+![All machine and container styles](docs/styles.webp)
+
+| `machine` | Look |
+|---|---|
+| `'modern'` (default) | Anthracite bean-to-cup machine, control panel with a screen and progress bar |
+| `'silver'` | Brushed-silver machine, black touch screen, side dial, tall chrome spout column |
+| `'classic'` | The first 2.5D design: green Litha machine with a pressure gauge (keeps its own glass) |
+
+| `cup` | Container |
+|---|---|
+| `'glass'` (default) | Double-wall glass: the drink shows as layers |
+| `'ribbed'` | Small ribbed tumbler |
+| `'mug'` | Straight porcelain mug with the brand badge |
+| `'cup'` | Flared cup on a saucer |
+| `'latte'` | Tapered latte cup |
+
+In porcelain, the drink is seen slightly from above and rises inside the cup; milk drinks get latte art when ready.
+The 2.5D close-up of a cup under the portafilter is `scene: 'closeup'`.
+
+**A different look on each page**: set the defaults once per page, constructor options still win.
+
+```js
+// home page
+CoffeeLoader.setDefaults({ machine: 'silver', cup: 'mug' })
+// checkout page
+CoffeeLoader.setDefaults({ machine: 'classic' })
+// one-off
+new CoffeeLoader({ cup: 'latte', drink: 'latte' })
+```
+
+The web component takes the same values as attributes: `<litha-coffee-loading machine="silver" cup="cup">`.
 
 ## Methods
 
@@ -93,6 +129,7 @@ const response = await loader.fetch('/big-file.zip')
 | `on(event, callback)` | Returns an unsubscribe function |
 | `destroy()` | Removes everything from the page |
 | `CoffeeLoader.wrap(promiseOrFn, options?)` | One-off loader around a promise, cleaned up afterwards |
+| `CoffeeLoader.setDefaults(options?)` | Defaults for every loader created afterwards on the page; no argument resets |
 
 Read-only: `state` (`'idle' | 'loading' | 'ready' | 'error'`), `progress` (0-100 or `null`), `isOpen`.
 
@@ -109,7 +146,7 @@ defineCoffeeLoaderElement() // registers <litha-coffee-loading>
 <litha-coffee-loading open drink="lungo" progress="40"></litha-coffee-loading>
 ```
 
-Attributes: `open`, `ready`, `progress` (remove it for indeterminate), `drink`, `locale`, `cancelable`, `sound`.
+Attributes: `open`, `ready`, `progress` (remove it for indeterminate), `drink`, `locale`, `cancelable`, `sound`, `machine`, `cup`, `scene`.
 Events: `coffee-start`, `coffee-progress`, `coffee-done`, `coffee-error`, `coffee-cancel`, `coffee-stop`, `coffee-close`.
 The instance is available as `element.loader`.
 
@@ -137,7 +174,7 @@ All colours are CSS custom properties inside the component. Pass any of them:
 new CoffeeLoader({ theme: { machine: '#165c2e', accent: '#006638', coffee: '#3a2114', font: 'Poppins, sans-serif' } })
 ```
 
-Keys: `machine`, `machineDark`, `panel`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`; close-up scene: `sceneTop`, `sceneBottom`, `steel`, `steelDark`, `porcelain`, `porcelainShade`, `cremaLight`, `badge`, `badgeText`.
+Keys: `machine`, `machineDark`, `panel`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `classicBody`, `classicBodyDark`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`; close-up scene: `sceneTop`, `sceneBottom`, `steel`, `steelDark`, `porcelain`, `porcelainShade`, `cremaLight`, `badge`, `badgeText`.
 Light and dark palettes are built in (`defaultTheme`, `darkTheme`); your `theme` overrides apply to both.
 Defaults: an anthracite machine with Litha Espresso's greens as accents (`#006638`) and its cream (`#fef6ec`). For an all-green Litha machine, pass `theme: { machine: '#165c2e', machineDark: '#0f4120' }`. The default font list starts with Poppins but nothing is downloaded.
 
@@ -164,7 +201,7 @@ Modern browsers with `<dialog>` (Chrome 37+, Edge 79+, Firefox 98+, Safari 15.4+
 ```bash
 npm install
 npm run dev         # demo page with live reload
-npm run check       # tests + build + size budget (13 KB gzip)
+npm run check       # tests + build + size budget (17 KB gzip)
 npm run build:demo  # static demo in demo-dist/
 npm run stage       # checks, then copies only the public files to publish/
 npm publish ./publish

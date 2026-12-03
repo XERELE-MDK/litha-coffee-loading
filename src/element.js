@@ -12,7 +12,7 @@ export function defineCoffeeLoaderElement(tagName = 'litha-coffee-loading') {
   if (typeof customElements === 'undefined' || customElements.get(tagName)) return customElements?.get(tagName)
 
   class CoffeeLoaderElement extends HTMLElement {
-    static observedAttributes = ['open', 'ready', 'progress', 'drink', 'locale', 'cancelable', 'sound']
+    static observedAttributes = ['open', 'ready', 'progress', 'drink', 'locale', 'cancelable', 'sound', 'machine', 'cup', 'scene']
 
     get loader() {
       if (!this._loader) {
@@ -42,7 +42,7 @@ export function defineCoffeeLoaderElement(tagName = 'litha-coffee-loading') {
 
     attributeChangedCallback(name) {
       if (this._syncing || !this.isConnected) return
-      if (['drink', 'locale', 'cancelable', 'sound'].includes(name)) this.loader.update(this._optionsFromAttributes())
+      if (['drink', 'locale', 'cancelable', 'sound', 'machine', 'cup', 'scene'].includes(name)) this.loader.update(this._optionsFromAttributes())
       this._sync()
     }
 
@@ -50,6 +50,7 @@ export function defineCoffeeLoaderElement(tagName = 'litha-coffee-loading') {
       const opts = {}
       if (this.hasAttribute('drink')) opts.drink = this.getAttribute('drink')
       if (this.hasAttribute('locale')) opts.locale = this.getAttribute('locale')
+      for (const k of ['machine', 'cup', 'scene']) if (this.hasAttribute(k)) opts[k] = this.getAttribute(k)
       opts.cancelable = this.hasAttribute('cancelable')
       opts.sound = this.hasAttribute('sound')
       return opts

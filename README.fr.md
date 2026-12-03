@@ -3,7 +3,7 @@
 *Français · [English](README.md)*
 
 **Faites couler le café, pas les performances.** Une fenêtre de chargement où une machine Litha Espresso remplit un verre pendant que votre application charge.
-JavaScript pur, sans framework, sans dépendance, environ **12 Ko gzippé**. Réalisé pour la Nuit de l'Info 2026, défi Litha Espresso Chartres.
+JavaScript pur, sans framework, sans dépendance, environ **16 Ko gzippé**. Réalisé pour la Nuit de l'Info 2026, défi Litha Espresso Chartres.
 
 - Chargement indéterminé **et** vraie progression de 0 à 100 %
 - Quatre boissons : espresso, café long, cappuccino, latte, avec surface qui ondule, vapeur pendant le versement, dernières gouttes et latte art
@@ -73,9 +73,45 @@ const response = await loader.fetch('/gros-fichier.zip')
 | `cancelable` | booléen | `false` | Bouton Annuler, et Échap annule |
 | `reducedMotion` | `'auto' \| true` | `'auto'` | `'auto'` suit le réglage du système ; `true` réduit toujours les animations |
 | `colorScheme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `'auto'` suit le thème clair/sombre du système ; les autres valeurs l'imposent |
+| `machine` | `'modern' \| 'silver' \| 'classic'` | `'modern'` | Apparence de la machine, voir [Styles](#styles--machines-et-récipients) |
+| `cup` | `'glass' \| 'ribbed' \| 'mug' \| 'cup' \| 'latte'` | `'glass'` | Récipient, voir [Styles](#styles--machines-et-récipients) |
 | `scene` | `'machine' \| 'closeup'` | `'machine'` | La machine moderne vue de face, ou un gros plan 2,5D de la tasse sous le porte-filtre |
 | `logo` | chaîne | — | Scène gros plan : URL d'image imprimée sur la tasse (http(s), relative ou `data:image`) ; sinon un badge texte tiré de `brand` |
 | `container` | HTMLElement | `document.body` | Où le composant est attaché |
+
+## Styles : machines et récipients
+
+![Tous les styles de machines et de récipients](docs/styles.webp)
+
+| `machine` | Apparence |
+|---|---|
+| `'modern'` (défaut) | Machine à grain anthracite, panneau de commande avec écran et barre de progression |
+| `'silver'` | Machine argent brossé, écran tactile noir, molette latérale, haute colonne de bec chromée |
+| `'classic'` | Le premier design 2,5D : machine Litha verte avec manomètre (garde son propre verre) |
+
+| `cup` | Récipient |
+|---|---|
+| `'glass'` (défaut) | Verre double paroi : la boisson se voit en couches |
+| `'ribbed'` | Petit verre strié |
+| `'mug'` | Mug droit en porcelaine avec le badge de la marque |
+| `'cup'` | Tasse évasée sur soucoupe |
+| `'latte'` | Tasse latte conique |
+
+En porcelaine, la boisson est vue légèrement d'en haut et monte dans la tasse ; les boissons lactées ont un latte art quand elles sont prêtes.
+Le gros plan 2,5D d'une tasse sous le porte-filtre correspond à `scene: 'closeup'`.
+
+**Un style différent sur chaque page** : fixez les valeurs par défaut une fois par page, les options du constructeur restent prioritaires.
+
+```js
+// page d'accueil
+CoffeeLoader.setDefaults({ machine: 'silver', cup: 'mug' })
+// page de paiement
+CoffeeLoader.setDefaults({ machine: 'classic' })
+// cas ponctuel
+new CoffeeLoader({ cup: 'latte', drink: 'latte' })
+```
+
+Le composant web accepte les mêmes valeurs en attributs : `<litha-coffee-loading machine="silver" cup="cup">`.
 
 ## Méthodes
 
@@ -93,6 +129,7 @@ const response = await loader.fetch('/gros-fichier.zip')
 | `on(event, callback)` | Renvoie une fonction de désabonnement |
 | `destroy()` | Retire tout de la page |
 | `CoffeeLoader.wrap(promiseOrFn, options?)` | Chargement ponctuel autour d'une promesse, nettoyé ensuite |
+| `CoffeeLoader.setDefaults(options?)` | Valeurs par défaut pour tous les chargeurs créés ensuite sur la page ; sans argument, réinitialise |
 
 En lecture seule : `state` (`'idle' | 'loading' | 'ready' | 'error'`), `progress` (0-100 ou `null`), `isOpen`.
 
@@ -109,7 +146,7 @@ defineCoffeeLoaderElement() // enregistre <litha-coffee-loading>
 <litha-coffee-loading open drink="lungo" progress="40"></litha-coffee-loading>
 ```
 
-Attributs : `open`, `ready`, `progress` (le retirer pour l'indéterminé), `drink`, `locale`, `cancelable`, `sound`.
+Attributs : `open`, `ready`, `progress` (le retirer pour l'indéterminé), `drink`, `locale`, `cancelable`, `sound`, `machine`, `cup`, `scene`.
 Événements : `coffee-start`, `coffee-progress`, `coffee-done`, `coffee-error`, `coffee-cancel`, `coffee-stop`, `coffee-close`.
 L'instance est disponible dans `element.loader`.
 
@@ -137,7 +174,7 @@ Toutes les couleurs sont des propriétés CSS personnalisées à l'intérieur du
 new CoffeeLoader({ theme: { machine: '#165c2e', accent: '#006638', coffee: '#3a2114', font: 'Poppins, sans-serif' } })
 ```
 
-Clés : `machine`, `machineDark`, `panel`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font` ; scène gros plan : `sceneTop`, `sceneBottom`, `steel`, `steelDark`, `porcelain`, `porcelainShade`, `cremaLight`, `badge`, `badgeText`.
+Clés : `machine`, `machineDark`, `panel`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `classicBody`, `classicBodyDark`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font` ; scène gros plan : `sceneTop`, `sceneBottom`, `steel`, `steelDark`, `porcelain`, `porcelainShade`, `cremaLight`, `badge`, `badgeText`.
 Les palettes claire et sombre sont intégrées (`defaultTheme`, `darkTheme`) ; vos réglages `theme` s'appliquent aux deux.
 Par défaut : une machine anthracite avec les verts de Litha Espresso en accents (`#006638`) et sa couleur crème (`#fef6ec`). Pour une machine entièrement verte, passez `theme: { machine: '#165c2e', machineDark: '#0f4120' }`. La liste de polices commence par Poppins, mais rien n'est téléchargé.
 
@@ -164,7 +201,7 @@ Navigateurs récents avec `<dialog>` (Chrome 37+, Edge 79+, Firefox 98+, Safari 
 ```bash
 npm install
 npm run dev         # page de démo avec rechargement à chaud
-npm run check       # tests + build + budget de poids (13 Ko gzip)
+npm run check       # tests + build + budget de poids (17 Ko gzip)
 npm run build:demo  # démo statique dans demo-dist/
 npm run stage       # vérifie, puis copie uniquement les fichiers publics dans publish/
 npm publish ./publish

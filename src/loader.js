@@ -1,5 +1,6 @@
 import { DRINKS } from './drinks.js'
-import { machineSvg, placeMachine } from './machine.js'
+import { classicSvg, placeClassic } from './classic.js'
+import { CUPS, MACHINES, machineSvg, placeMachine } from './machine.js'
 import { closeupSvg, placeCloseup } from './closeup.js'
 import { fill, LABELS, MESSAGES } from './messages.js'
 import { createSound } from './sound.js'
@@ -21,9 +22,14 @@ const DEFAULTS = {
   reducedMotion: 'auto', // 'auto' follows the system setting; true forces it
   colorScheme: 'auto', // 'auto' follows the system setting; 'light' or 'dark' forces it
   scene: 'machine', // 'machine' (front view of the machine) or 'closeup' (cup under the portafilter)
+  machine: 'modern', // 'modern' (anthracite), 'silver' or 'classic' (the green Litha machine with a gauge)
+  cup: 'glass', // 'glass', 'ribbed', 'mug', 'cup' (with saucer) or 'latte'; not used by 'classic'
   logo: undefined, // image URL shown on the cup in the close-up scene
   container: undefined,
 }
+
+let pageDefaults = {}
+export { CUPS, MACHINES }
 
 const CREEP_LIMIT = 0.9 // indeterminate mode never looks "done" before it is
 let uidCounter = 0
@@ -56,7 +62,7 @@ export class CoffeeLoader {
     this._level = 0
     this._target = 0
     this._timers = new Set()
-    this._applyOptions({ ...DEFAULTS, ...options })
+    this._applyOptions({ ...DEFAULTS, ...pageDefaults, ...options })
   }
 
   /** 'idle' | 'loading' | 'ready' | 'error' */
@@ -79,7 +85,9 @@ export class CoffeeLoader {
     const brandChanged =
       ('brand' in options && options.brand !== this._opts.brand) ||
       ('scene' in options && options.scene !== this._opts.scene) ||
-      ('logo' in options && options.logo !== this._opts.logo)
+      ('logo' in options && options.logo !== this._opts.logo) ||
+      ('machine' in options && options.machine !== this._opts.machine) ||
+      ('cup' in options && options.cup !== this._opts.cup)
     this._applyOptions({ ...this._opts, ...options })
     if (this._root) {
       this._applyTheme()
@@ -277,6 +285,16 @@ export class CoffeeLoader {
     }
   }
 
+  /**
+   * Default options for every loader created afterwards on this page, e.g. one look per page:
+   *   CoffeeLoader.setDefaults({ machine: 'silver', cup: 'mug' })
+   * Options passed to the constructor still win. Call with no argument to reset.
+   */
+  static setDefaults(options) {
+    pageDefaults = options ? { ...options } : {}
+    return CoffeeLoader
+  }
+
   /** One-liner: `await CoffeeLoader.wrap(fetchData(), { drink: 'lungo' })`. A function receives the loader. */
   static wrap(task, options) {
     const loader = new CoffeeLoader(options)
@@ -288,6 +306,8 @@ export class CoffeeLoader {
 
   _applyOptions(opts) {
     if (!DRINKS[opts.drink]) opts.drink = 'espresso'
+    if (!MACHINES.includes(opts.machine)) opts.machine = 'modern'
+    if (!CUPS.includes(opts.cup)) opts.cup = 'glass'
     const locale = opts.locale === 'fr' || opts.locale === 'en' ? opts.locale : detectLocale()
     this._opts = opts
     this._locale = locale
@@ -348,8 +368,13 @@ export class CoffeeLoader {
 
   _renderMachine() {
     const visual = this._root.querySelector('.lcl-visual')
-    const { drink, brand, logo, scene } = this._opts
-    visual.innerHTML = scene === 'closeup' ? closeupSvg({ uid: this._uid, brand, logo }) : machineSvg({ drink, brand, uid: this._uid })
+    const { drink, brand, logo, scene, machine, cup } = this._opts
+    visual.innerHTML =
+      scene === 'closeup'
+        ? closeupSvg({ uid: this._uid, brand, logo })
+        : machine === 'classic'
+          ? classicSvg({ drink, brand, uid: this._uid })
+          : machineSvg({ drink, brand, uid: this._uid, machine, cup, logo })
     this._dialog.dataset.scene = scene === 'closeup' ? 'closeup' : 'machine'
     this._svg = visual.querySelector('svg')
     this._drawLevel()
@@ -483,7 +508,14 @@ export class CoffeeLoader {
       placeCloseup(this._svg, this._opts.drink, this._level)
       return
     }
-    placeMachine(this._svg, this._opts.drink, this._level)
+    const { drink, machine, cup } = this._opts
+    if (machine === 'classic') {
+      // The classic gauge needle trembles a little while pouring.
+      const wobble = this._state === 'loading' && !this._reducedMotion() ? Math.sin(performance.now() / 70) * 2.5 : 0
+      placeClassic(this._svg, drink, this._level, wobble)
+      return
+    }
+    placeMachine(this._svg, drink, this._level, machine, cup)
   }
 
   _later(fn, ms) {

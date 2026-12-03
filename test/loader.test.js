@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CoffeeLoader, defineCoffeeLoaderElement, drinks } from '../src/index.js'
+import { CoffeeLoader, cups, defineCoffeeLoaderElement, drinks, machines } from '../src/index.js'
 import { DRINKS, layerHeights } from '../src/drinks.js'
 import { placeCloseup, safeLogoUrl } from '../src/closeup.js'
 
@@ -320,6 +320,76 @@ describe('CoffeeLoader', () => {
   })
 })
 
+describe('machine and cup styles', () => {
+  const svgOf = (l) => parts(l).root.querySelector('svg')
+  afterEach(() => CoffeeLoader.setDefaults())
+
+  it('offers three machines and five containers', () => {
+    expect(machines).toEqual(['modern', 'silver', 'classic'])
+    expect(cups).toEqual(['glass', 'ribbed', 'mug', 'cup', 'latte'])
+  })
+
+  it('draws every machine × cup combination', () => {
+    for (const machine of ['modern', 'silver']) {
+      for (const cup of cups) {
+        const l = make({ machine, cup })
+        l.start({ progress: 50 })
+        expect(svgOf(l).dataset.machine).toBe(machine)
+        expect(svgOf(l).dataset.cup).toBe(cup)
+        expect(parts(l).root.querySelector('[data-screen-bar]')).not.toBeNull()
+      }
+    }
+  })
+
+  it('keeps the classic green machine with its gauge', () => {
+    const l = make({ machine: 'classic' })
+    l.start()
+    expect(parts(l).root.querySelector('[data-needle]')).not.toBeNull()
+    expect(parts(l).root.querySelector('.lcl-classic-brand').textContent).toBe('LITHA')
+  })
+
+  it('raises the surface inside a porcelain cup as it fills', async () => {
+    const l = make({ cup: 'mug', reducedMotion: true })
+    l.start({ progress: 10 })
+    await wait(300)
+    const low = Number(parts(l).root.querySelector('[data-surface="coffee"]').getAttribute('cy'))
+    l.setProgress(90)
+    await wait(300)
+    const high = Number(parts(l).root.querySelector('[data-surface="coffee"]').getAttribute('cy'))
+    expect(high).toBeLessThan(low)
+  })
+
+  it('falls back to the defaults for unknown names', () => {
+    const l = make({ machine: 'rocket', cup: 'bucket' })
+    l.start()
+    expect(svgOf(l).dataset.machine).toBe('modern')
+    expect(svgOf(l).dataset.cup).toBe('glass')
+  })
+
+  it('switches style with update()', () => {
+    const l = make()
+    l.start()
+    l.update({ machine: 'silver', cup: 'latte' })
+    expect(svgOf(l).dataset.machine).toBe('silver')
+    expect(svgOf(l).dataset.cup).toBe('latte')
+  })
+
+  it('setDefaults() gives every page its own look, constructor options still win', () => {
+    CoffeeLoader.setDefaults({ machine: 'silver', cup: 'mug' })
+    const a = make()
+    a.start()
+    expect(svgOf(a).dataset.machine).toBe('silver')
+    expect(svgOf(a).dataset.cup).toBe('mug')
+    const b = make({ cup: 'ribbed' })
+    b.start()
+    expect(svgOf(b).dataset.cup).toBe('ribbed')
+    CoffeeLoader.setDefaults()
+    const c = make()
+    c.start()
+    expect(svgOf(c).dataset.machine).toBe('modern')
+  })
+})
+
 describe('close-up scene', () => {
   const surface = (l, kind) => parts(l).root.querySelector(`[data-surface="${kind}"]`)
 
@@ -403,6 +473,19 @@ describe('<litha-coffee-loading>', () => {
 
     el.loader.close()
     expect(el.hasAttribute('open')).toBe(false)
+    el.remove()
+  })
+
+  it('accepts machine and cup attributes', () => {
+    defineCoffeeLoaderElement()
+    const el = document.createElement('litha-coffee-loading')
+    el.setAttribute('machine', 'silver')
+    el.setAttribute('cup', 'latte')
+    document.body.appendChild(el)
+    el.setAttribute('open', '')
+    const svg = el.querySelector('[data-litha-coffee-loading]').shadowRoot.querySelector('svg')
+    expect(svg.dataset.machine).toBe('silver')
+    expect(svg.dataset.cup).toBe('latte')
     el.remove()
   })
 

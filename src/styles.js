@@ -10,6 +10,8 @@ export const THEME = {
   onAccent: '#ffffff',
   cream: '#fef6ec', // Litha Espresso cream background
   brandText: '#fef6ec', // text and light button on the machine: stays light in both schemes
+  classicBody: '#165c2e', // machine: 'classic' keeps the Litha green
+  classicBodyDark: '#0f4120',
   background: '#fffdf9',
   text: '#13221a',
   muted: '#4a5a50',
@@ -109,6 +111,8 @@ export const CSS = `
 .lcl-machine { display: block; width: 100%; max-width: 210px; height: auto; margin: 0 auto; }
 .lcl-brand { font: 600 7.5px var(--lcl-font); letter-spacing: 2.2px; fill: var(--lcl-brand-text); opacity: 0.9; }
 .lcl-brand-sub { font: 600 7px var(--lcl-font); letter-spacing: 2.4px; fill: var(--lcl-accent-light); }
+.lcl-classic-brand { font: 700 15px var(--lcl-font); letter-spacing: 3px; fill: var(--lcl-brand-text); }
+.lcl-classic-brand-sub { font: 600 7px var(--lcl-font); letter-spacing: 2.4px; fill: var(--lcl-accent-light); }
 .lcl-badge-name { font: italic 700 10px Georgia, 'Times New Roman', serif; fill: var(--lcl-badge-text); }
 .lcl-badge-sub { font: 700 4.2px var(--lcl-font); letter-spacing: 0.5px; fill: var(--lcl-badge-text); }
 .lcl-surface { transition: opacity 0.6s ease; }

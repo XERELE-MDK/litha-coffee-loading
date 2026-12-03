@@ -24,13 +24,14 @@ export function safeLogoUrl(url) {
   }
 }
 
-function badgeSvg(brand, logo) {
+/** Brand badge printed on porcelain: the logo image if given, otherwise a text badge. Placed at (x, y), 30 × 26 × scale. */
+export function badgeSvg(brand, logo, x = 70, y = 166, scale = 1) {
   const safe = safeLogoUrl(logo)
-  if (safe) return `<image x="70" y="166" width="30" height="26" preserveAspectRatio="xMidYMid meet" href="${escapeXml(safe)}"/>`
+  if (safe) return `<image x="${x}" y="${y}" width="${30 * scale}" height="${26 * scale}" preserveAspectRatio="xMidYMid meet" href="${escapeXml(safe)}"/>`
   if (!brand) return ''
   const [line1 = '', line2 = ''] = String(brand).split('\n')
   const name = line1.charAt(0) + line1.slice(1).toLowerCase()
-  return `<g transform="translate(70 166)">
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
     <rect width="30" height="26" rx="3" fill="var(--lcl-badge)"/>
     <text x="15" y="13" text-anchor="middle" class="lcl-badge-name">${escapeXml(name)}</text>
     ${line2 ? `<rect x="3.5" y="16" width="23" height="6.5" fill="none" stroke="var(--lcl-badge-text)" stroke-width=".6"/>

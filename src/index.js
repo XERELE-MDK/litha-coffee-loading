@@ -1,5 +1,6 @@
 export { CoffeeLoader } from './loader.js'
 export { defineCoffeeLoaderElement } from './element.js'
 export { DRINK_NAMES as drinks } from './drinks.js'
+export { CUPS as cups, MACHINES as machines } from './machine.js'
 export { THEME as defaultTheme, DARK_THEME as darkTheme } from './styles.js'
 export { CoffeeLoader as default } from './loader.js'

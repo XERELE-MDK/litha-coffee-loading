@@ -14,6 +14,8 @@ export interface CoffeeTheme {
   cream: string
   /** Brand text and light button on the machine. */
   brandText: string
+  classicBody: string
+  classicBodyDark: string
   background: string
   text: string
   muted: string
@@ -89,6 +91,10 @@ export interface CoffeeLoaderOptions {
   colorScheme?: 'auto' | 'light' | 'dark'
   /** 'machine': front view of a Litha machine (default). 'closeup': the cup under the portafilter, in 2.5D. */
   scene?: 'machine' | 'closeup'
+  /** Machine look: 'modern' (anthracite, default), 'silver', or 'classic' (the green Litha machine with a gauge, which keeps its own glass). */
+  machine?: 'modern' | 'silver' | 'classic'
+  /** Container: 'glass' (double-wall, default), 'ribbed', 'mug', 'cup' (with saucer) or 'latte'. */
+  cup?: 'glass' | 'ribbed' | 'mug' | 'cup' | 'latte'
   /** Close-up scene: image URL (http(s), relative or data:image) printed on the cup instead of the text badge. */
   logo?: string
   /** Where the component is attached. Default document.body. */
@@ -115,11 +121,15 @@ export declare class CoffeeLoader {
   on(type: LoaderEvent, callback: (detail: undefined, loader: CoffeeLoader) => void): () => void
   track<T>(promise: Promise<T>): Promise<T>
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>
+  /** Defaults for every loader created afterwards on this page; constructor options still win. No argument resets. */
+  static setDefaults(options?: CoffeeLoaderOptions): typeof CoffeeLoader
   static wrap<T>(task: Promise<T> | ((loader: CoffeeLoader) => Promise<T>), options?: CoffeeLoaderOptions): Promise<T>
 }
 
 export declare function defineCoffeeLoaderElement(tagName?: string): CustomElementConstructor | undefined
 export declare const drinks: Drink[]
+export declare const machines: Array<'modern' | 'silver' | 'classic'>
+export declare const cups: Array<'glass' | 'ribbed' | 'mug' | 'cup' | 'latte'>
 export declare const defaultTheme: CoffeeTheme
 export declare const darkTheme: Partial<CoffeeTheme>
 export default CoffeeLoader
