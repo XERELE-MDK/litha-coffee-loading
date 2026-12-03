@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CoffeeLoader, defineCoffeeLoaderElement, drinks } from '../src/index.js'
 import { DRINKS, layerHeights } from '../src/drinks.js'
+import { placeCloseup, safeLogoUrl } from '../src/closeup.js'
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const parts = (loader) => {
@@ -316,6 +317,66 @@ describe('CoffeeLoader', () => {
     l.start()
     l.destroy()
     expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
+  })
+})
+
+describe('close-up scene', () => {
+  const surface = (l, kind) => parts(l).root.querySelector(`[data-surface="${kind}"]`)
+
+  it('renders the cup scene instead of the machine', () => {
+    const l = make({ scene: 'closeup' })
+    l.start()
+    const { root, dialog } = parts(l)
+    expect(dialog.dataset.scene).toBe('closeup')
+    expect(root.querySelector('.lcl-closeup')).not.toBeNull()
+    expect(root.querySelector('[data-needle]')).toBeNull()
+  })
+
+  it('raises and widens the surface as the cup fills', () => {
+    const l = make({ scene: 'closeup' })
+    l.start()
+    placeCloseup(l._svg, 'espresso', 0.2)
+    const low = { cy: +surface(l, 'coffee').getAttribute('cy'), rx: +surface(l, 'coffee').getAttribute('rx') }
+    placeCloseup(l._svg, 'espresso', 0.9)
+    const high = { cy: +surface(l, 'coffee').getAttribute('cy'), rx: +surface(l, 'coffee').getAttribute('rx') }
+    expect(high.cy).toBeLessThan(low.cy)
+    expect(high.rx).toBeGreaterThan(low.rx)
+  })
+
+  it('shows the colour of the top layer, with latte art only on foam', () => {
+    const cap = make({ scene: 'closeup', drink: 'cappuccino' })
+    cap.start()
+    placeCloseup(cap._svg, 'cappuccino', 0.55) // milk on top
+    expect(surface(cap, 'milk').getAttribute('opacity')).toBe('1')
+    expect(surface(cap, 'coffee').getAttribute('opacity')).toBe('0')
+    expect(parts(cap).root.querySelector('[data-art-pos]').style.display).toBe('')
+    const esp = make({ scene: 'closeup', drink: 'espresso' })
+    esp.start()
+    placeCloseup(esp._svg, 'espresso', 1)
+    expect(parts(esp).root.querySelector('[data-art-pos]').style.display).toBe('none')
+  })
+
+  it('prints a logo image only from a safe URL', () => {
+    expect(safeLogoUrl('https://example.com/logo.svg')).toBe('https://example.com/logo.svg')
+    expect(safeLogoUrl('/assets/logo.png')).toBe('/assets/logo.png')
+    expect(safeLogoUrl('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA')
+    expect(safeLogoUrl('javascript:alert(1)')).toBeNull()
+    expect(safeLogoUrl('data:text/html,<script>')).toBeNull()
+    const l = make({ scene: 'closeup', logo: 'javascript:alert(1)' })
+    l.start()
+    expect(parts(l).root.querySelector('image')).toBeNull()
+    expect(parts(l).root.querySelector('.lcl-badge-name').textContent).toBe('Litha')
+    l.update({ logo: '/logo.svg' })
+    expect(parts(l).root.querySelector('image').getAttribute('href')).toBe('/logo.svg')
+  })
+
+  it('switches scenes with update()', () => {
+    const l = make()
+    l.start()
+    l.update({ scene: 'closeup' })
+    expect(parts(l).root.querySelector('.lcl-closeup')).not.toBeNull()
+    l.update({ scene: 'machine' })
+    expect(parts(l).root.querySelector('[data-needle]')).not.toBeNull()
   })
 })
 

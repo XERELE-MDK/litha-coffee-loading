@@ -1,5 +1,6 @@
 import { DRINKS, layerHeights } from './drinks.js'
 import { machineSvg, placeLayers, setGauge } from './machine.js'
+import { closeupSvg, placeCloseup } from './closeup.js'
 import { fill, LABELS, MESSAGES } from './messages.js'
 import { createSound } from './sound.js'
 import { CSS, themeVars } from './styles.js'
@@ -19,6 +20,8 @@ const DEFAULTS = {
   cancelable: false,
   reducedMotion: 'auto', // 'auto' follows the system setting; true forces it
   colorScheme: 'auto', // 'auto' follows the system setting; 'light' or 'dark' forces it
+  scene: 'machine', // 'machine' (front view of the machine) or 'closeup' (cup under the portafilter)
+  logo: undefined, // image URL shown on the cup in the close-up scene
   container: undefined,
 }
 
@@ -73,7 +76,10 @@ export class CoffeeLoader {
   /** Change options at any time (drink, theme, labels…). */
   update(options = {}) {
     const drinkChanged = options.drink && options.drink !== this._opts.drink
-    const brandChanged = 'brand' in options && options.brand !== this._opts.brand
+    const brandChanged =
+      ('brand' in options && options.brand !== this._opts.brand) ||
+      ('scene' in options && options.scene !== this._opts.scene) ||
+      ('logo' in options && options.logo !== this._opts.logo)
     this._applyOptions({ ...this._opts, ...options })
     if (this._root) {
       this._applyTheme()
@@ -342,7 +348,9 @@ export class CoffeeLoader {
 
   _renderMachine() {
     const visual = this._root.querySelector('.lcl-visual')
-    visual.innerHTML = machineSvg({ drink: this._opts.drink, brand: this._opts.brand, uid: this._uid })
+    const { drink, brand, logo, scene } = this._opts
+    visual.innerHTML = scene === 'closeup' ? closeupSvg({ uid: this._uid, brand, logo }) : machineSvg({ drink, brand, uid: this._uid })
+    this._dialog.dataset.scene = scene === 'closeup' ? 'closeup' : 'machine'
     this._svg = visual.querySelector('svg')
     this._drawLevel()
   }
@@ -471,6 +479,10 @@ export class CoffeeLoader {
 
   _drawLevel() {
     if (!this._svg) return
+    if (this._opts.scene === 'closeup') {
+      placeCloseup(this._svg, this._opts.drink, this._level)
+      return
+    }
     const { glass, layers } = DRINKS[this._opts.drink]
     placeLayers(this._svg, this._opts.drink, layerHeights(layers, this._level, glass.height - 5))
     // The pressure needle trembles a little while pouring, like a real machine.

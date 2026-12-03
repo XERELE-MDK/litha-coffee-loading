@@ -25,6 +25,16 @@ export const THEME = {
   foam: '#fffaf2',
   steam: '#9fb0a7',
   focus: '#c08045',
+  // Close-up scene (scene: 'closeup')
+  sceneTop: '#6b757b',
+  sceneBottom: '#2e3437',
+  steel: '#c9d0d4',
+  steelDark: '#6f7a81',
+  porcelain: '#fdfcf9',
+  porcelainShade: '#cfcac1',
+  cremaLight: '#e7b77a',
+  badge: '#1d1d1b',
+  badgeText: '#ffffff',
   font: "Poppins, 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
 }
 
@@ -52,6 +62,13 @@ export const DARK_THEME = {
   foam: '#fff8ee',
   steam: '#8b9891',
   focus: '#e3a86a',
+  sceneTop: '#3e4549',
+  sceneBottom: '#16191b',
+  steel: '#a9b2b7',
+  steelDark: '#4f5960',
+  porcelain: '#eeebe5',
+  porcelainShade: '#a9a39a',
+  cremaLight: '#d9a466',
 }
 
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
@@ -90,6 +107,9 @@ export const CSS = `
 .lcl-machine { display: block; width: 100%; max-width: 210px; height: auto; margin: 0 auto; }
 .lcl-brand { font: 700 15px var(--lcl-font); letter-spacing: 3px; fill: var(--lcl-brand-text); }
 .lcl-brand-sub { font: 600 7px var(--lcl-font); letter-spacing: 2.4px; fill: var(--lcl-accent-light); }
+.lcl-badge-name { font: italic 700 10px Georgia, 'Times New Roman', serif; fill: var(--lcl-badge-text); }
+.lcl-badge-sub { font: 700 4.2px var(--lcl-font); letter-spacing: 0.5px; fill: var(--lcl-badge-text); }
+.lcl-surface { transition: opacity 0.6s ease; }
 .lcl-screen-text { font: 700 13px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; fill: var(--lcl-screen-text); }
 .lcl-glass-edge { stroke: var(--lcl-glass-edge); }
 .lcl-steam { stroke: var(--lcl-steam); opacity: 0; }

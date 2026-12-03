@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
-const BUDGET_KB = 10
+const BUDGET_KB = 13
 let failed = false
 for (const file of ['dist/litha-coffee-loading.js', 'dist/litha-coffee-loading.umd.cjs']) {
   const raw = readFileSync(new URL(`../${file}`, import.meta.url))

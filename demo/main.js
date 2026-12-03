@@ -9,6 +9,7 @@ const say = (text) => {
 const options = () => {
   const data = new FormData(form)
   return {
+    scene: data.get('scene'),
     drink: data.get('drink'),
     locale: data.get('locale'),
     sound: data.has('sound'),

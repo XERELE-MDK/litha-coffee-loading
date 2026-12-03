@@ -29,6 +29,15 @@ export interface CoffeeTheme {
   foam: string
   steam: string
   focus: string
+  sceneTop: string
+  sceneBottom: string
+  steel: string
+  steelDark: string
+  porcelain: string
+  porcelainShade: string
+  cremaLight: string
+  badge: string
+  badgeText: string
   font: string
 }
 
@@ -76,6 +85,10 @@ export interface CoffeeLoaderOptions {
   reducedMotion?: 'auto' | true
   /** 'auto' follows the system light/dark setting; 'light' or 'dark' forces it. Default 'auto'. */
   colorScheme?: 'auto' | 'light' | 'dark'
+  /** 'machine': front view of a Litha machine (default). 'closeup': the cup under the portafilter, in 2.5D. */
+  scene?: 'machine' | 'closeup'
+  /** Close-up scene: image URL (http(s), relative or data:image) printed on the cup instead of the text badge. */
+  logo?: string
   /** Where the component is attached. Default document.body. */
   container?: HTMLElement
 }
