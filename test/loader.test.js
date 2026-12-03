@@ -1,0 +1,298 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { CoffeeLoader, defineCoffeeLoaderElement, drinks } from '../src/index.js'
+import { DRINKS, layerHeights } from '../src/drinks.js'
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const parts = (loader) => {
+  const root = loader._root
+  return {
+    dialog: root.querySelector('dialog'),
+    bar: root.querySelector('[role="progressbar"]'),
+    title: root.querySelector('.lcl-title').textContent,
+    message: root.querySelector('.lcl-message').textContent,
+    buttons: [...root.querySelectorAll('.lcl-actions button')].map((b) => b.textContent),
+    root,
+  }
+}
+
+const loaders = []
+const make = (opts) => {
+  const l = new CoffeeLoader({ locale: 'fr', ...opts })
+  loaders.push(l)
+  return l
+}
+
+afterEach(() => {
+  loaders.splice(0).forEach((l) => l.destroy())
+  document.body.innerHTML = ''
+  vi.unstubAllGlobals()
+})
+
+describe('layerHeights', () => {
+  const layers = DRINKS.cappuccino.layers // coffee .4, milk .3, foam .3
+  it('fills layers bottom to top', () => {
+    expect(layerHeights(layers, 0, 100)).toEqual([0, 0, 0])
+    expect(layerHeights(layers, 0.5, 100).map(Math.round)).toEqual([40, 10, 0])
+    expect(layerHeights(layers, 1, 100).map(Math.round)).toEqual([40, 30, 30])
+  })
+  it('clamps the level', () => {
+    expect(layerHeights(layers, 2, 100).reduce((a, b) => a + b)).toBeCloseTo(100)
+    expect(layerHeights(layers, -1, 100)).toEqual([0, 0, 0])
+  })
+  it('keeps the crema floating on top of an espresso while it pours', () => {
+    const espresso = DRINKS.espresso.layers // coffee .82, crema .18 (float)
+    const [coffeeHalf, cremaHalf] = layerHeights(espresso, 0.5, 100)
+    expect(cremaHalf).toBeCloseTo(17.5) // already visible at half-full
+    expect(coffeeHalf + cremaHalf).toBeCloseTo(50)
+    const [coffeeFull, cremaFull] = layerHeights(espresso, 1, 100)
+    expect(coffeeFull).toBeCloseTo(82)
+    expect(cremaFull).toBeCloseTo(18)
+  })
+  it('every drink has layers adding up to 1', () => {
+    for (const name of drinks) expect(DRINKS[name].layers.reduce((a, l) => a + l.share, 0)).toBeCloseTo(1)
+  })
+})
+
+describe('CoffeeLoader', () => {
+  it('touches the DOM only when started', () => {
+    make()
+    expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
+  })
+
+  it('opens an accessible, indeterminate modal on start()', () => {
+    const l = make({ drink: 'lungo' })
+    l.start()
+    const { dialog, bar, title } = parts(l)
+    expect(l.state).toBe('loading')
+    expect(dialog.open).toBe(true)
+    expect(dialog.getAttribute('aria-labelledby')).toBe('lcl-title')
+    expect(title).toContain('Café long')
+    expect(bar.hasAttribute('aria-valuenow')).toBe(false)
+    expect(bar.getAttribute('aria-busy')).toBe('true')
+    expect(bar.getAttribute('aria-label')).toBe('Progression du chargement')
+  })
+
+  it('reports real progress, clamped to 0-100', () => {
+    const l = make()
+    const seen = []
+    l.on('progress', (p) => seen.push(p))
+    l.start()
+    l.setProgress(42.4)
+    expect(parts(l).bar.getAttribute('aria-valuenow')).toBe('42')
+    expect(parts(l).bar.getAttribute('aria-valuetext')).toBe('42 %')
+    l.setProgress(150).setProgress(-5).setProgress('nope')
+    expect(seen).toEqual([42.4, 100, 0])
+    expect(l.progress).toBe(0)
+  })
+
+  it('setProgress() starts the loader if needed', () => {
+    const l = make()
+    l.setProgress(10)
+    expect(l.state).toBe('loading')
+  })
+
+  it('done() shows the ready state, focuses the button, then closes by itself', async () => {
+    const l = make({ closeDelay: 20 })
+    const events = []
+    for (const e of ['done', 'close']) l.on(e, () => events.push(e))
+    l.start()
+    const closed = l.done()
+    const { dialog, buttons, message, root } = parts(l)
+    expect(l.state).toBe('ready')
+    expect(dialog.dataset.state).toBe('ready')
+    expect(message).toContain('Votre café est prêt')
+    expect(buttons).toEqual(['Déguster'])
+    expect(root.activeElement?.textContent).toBe('Déguster')
+    await closed
+    expect(l.state).toBe('idle')
+    expect(dialog.open).toBe(false)
+    expect(events).toEqual(['done', 'close'])
+  })
+
+  it('stays open with autoClose: false until the user drinks', () => {
+    const l = make({ autoClose: false })
+    l.start()
+    l.done()
+    expect(l.isOpen).toBe(true)
+    parts(l).root.querySelector('.lcl-actions button').click()
+    expect(l.isOpen).toBe(false)
+  })
+
+  it('gives focus back to the element that opened it', async () => {
+    const trigger = document.createElement('button')
+    document.body.appendChild(trigger)
+    trigger.focus()
+    const l = make({ closeDelay: 5 })
+    l.start()
+    expect(document.activeElement).not.toBe(trigger)
+    await l.done()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('fail() shows the spilled-coffee state with a close button', () => {
+    const l = make()
+    let error
+    l.on('error', (m) => (error = m))
+    l.start()
+    l.fail('Serveur indisponible')
+    expect(l.state).toBe('error')
+    expect(parts(l).message).toBe('Serveur indisponible')
+    expect(parts(l).buttons).toEqual(['Fermer'])
+    expect(error).toBe('Serveur indisponible')
+  })
+
+  it('Escape cancels only when cancelable', () => {
+    const strict = make()
+    strict.start()
+    parts(strict).dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    expect(strict.state).toBe('loading')
+
+    const l = make({ cancelable: true })
+    const cancelled = vi.fn()
+    l.on('cancel', cancelled)
+    l.start()
+    expect(parts(l).buttons).toEqual(['Annuler'])
+    parts(l).dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    expect(cancelled).toHaveBeenCalledOnce()
+    expect(l.state).toBe('idle')
+  })
+
+  it('survives being closed and reopened straight away (late close event)', async () => {
+    const l = make()
+    l.start().stop()
+    l.start()
+    l.fail('Encore raté')
+    await wait(20) // let the browser's queued close event fire
+    expect(l.state).toBe('error')
+    expect(parts(l).dialog.open).toBe(true)
+  })
+
+  it('stop() closes straight away', () => {
+    const l = make()
+    const stopped = vi.fn()
+    l.on('stop', stopped)
+    l.start().stop()
+    expect(l.state).toBe('idle')
+    expect(stopped).toHaveBeenCalledOnce()
+  })
+
+  it('track() follows a promise', async () => {
+    const l = make({ closeDelay: 5 })
+    await expect(l.track(Promise.resolve(7))).resolves.toBe(7)
+    expect(l.state).toBe('ready')
+    await expect(l.track(Promise.reject(new Error('boom')))).rejects.toThrow('boom')
+    expect(l.state).toBe('error')
+  })
+
+  it('wrap() returns the value and cleans up after itself', async () => {
+    const value = await CoffeeLoader.wrap(() => wait(5).then(() => 'ok'), { closeDelay: 5, locale: 'en' })
+    expect(value).toBe('ok')
+    await wait(30)
+    expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
+  })
+
+  it('fetch() reports download progress from Content-Length', async () => {
+    const chunks = [new Uint8Array(30), new Uint8Array(30), new Uint8Array(40)]
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const body = new ReadableStream({
+          start(c) {
+            chunks.forEach((ch) => c.enqueue(ch))
+            c.close()
+          },
+        })
+        return new Response(body, { headers: { 'content-length': '100' } })
+      }),
+    )
+    const l = make({ closeDelay: 5 })
+    const seen = []
+    l.on('progress', (p) => seen.push(Math.round(p)))
+    const res = await l.fetch('/file')
+    expect(seen).toEqual([30, 60, 100])
+    expect((await res.arrayBuffer()).byteLength).toBe(100)
+    expect(l.state).toBe('ready')
+  })
+
+  it('fetch() shows an error on HTTP failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 503 })))
+    const l = make()
+    const res = await l.fetch('/down')
+    expect(res.status).toBe(503)
+    expect(l.state).toBe('error')
+    expect(parts(l).message).toBe('HTTP 503')
+  })
+
+  it('update() swaps drink, labels and theme', () => {
+    const l = make()
+    l.start()
+    const before = parts(l).root.querySelectorAll('[data-layer]').length
+    l.update({ drink: 'cappuccino', locale: 'en', theme: { machine: '#123456' } })
+    expect(before).toBe(2)
+    expect(parts(l).root.querySelectorAll('[data-layer]').length).toBe(3)
+    expect(parts(l).title).toBe('Brewing your coffee · Cappuccino')
+    expect(parts(l).dialog.getAttribute('style')).toContain('--lcl-machine: #123456')
+  })
+
+  it('can force reduced motion', () => {
+    const l = make({ reducedMotion: true })
+    l.start()
+    expect(parts(l).dialog.hasAttribute('data-reduced-motion')).toBe(true)
+  })
+
+  it('escapes the brand text', () => {
+    const l = make({ brand: '<img src=x onerror=alert(1)>' })
+    l.start()
+    expect(parts(l).root.querySelector('img')).toBeNull()
+  })
+
+  it('custom messages and no messages', () => {
+    const l = make({ messages: ['Un instant…'] })
+    l.start()
+    expect(parts(l).message).toBe('Un instant…')
+    const silent = make({ messages: false })
+    silent.start()
+    expect(parts(silent).message).toBe('')
+  })
+
+  it('destroy() removes everything', () => {
+    const l = make()
+    l.start()
+    l.destroy()
+    expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
+  })
+})
+
+describe('<litha-coffee-loading>', () => {
+  it('is driven by attributes and emits events', async () => {
+    defineCoffeeLoaderElement()
+    const el = document.createElement('litha-coffee-loading')
+    el.setAttribute('drink', 'latte')
+    document.body.appendChild(el)
+    const events = []
+    for (const e of ['coffee-start', 'coffee-progress', 'coffee-done']) el.addEventListener(e, () => events.push(e))
+
+    el.setAttribute('open', '')
+    expect(el.loader.state).toBe('loading')
+    el.setAttribute('progress', '60')
+    expect(el.loader.progress).toBe(60)
+    el.removeAttribute('progress')
+    expect(el.loader.progress).toBeNull()
+    expect(el.loader.state).toBe('loading')
+    el.setAttribute('progress', '60')
+    el.setAttribute('ready', '')
+    expect(el.loader.state).toBe('ready')
+    expect(events).toEqual(['coffee-start', 'coffee-progress', 'coffee-start', 'coffee-progress', 'coffee-done'])
+
+    el.loader.close()
+    expect(el.hasAttribute('open')).toBe(false)
+    el.remove()
+  })
+
+  it('registering twice is harmless', () => {
+    expect(() => {
+      defineCoffeeLoaderElement()
+      defineCoffeeLoaderElement()
+    }).not.toThrow()
+  })
+})

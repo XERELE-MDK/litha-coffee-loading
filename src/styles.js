@@ -1,0 +1,106 @@
+// Styles live in the component's shadow root: they never leak into the host page,
+// and the host page's CSS never breaks the loader.
+
+export const THEME = {
+  machine: '#165c2e', // Litha Espresso site green
+  machineDark: '#0f4120',
+  accent: '#006638', // Litha Espresso logo green
+  accentLight: '#7fd6a2',
+  cream: '#fef6ec', // Litha Espresso cream background
+  background: '#fffdf9',
+  text: '#13221a',
+  muted: '#4a5a50',
+  screen: '#0b2614',
+  screenText: '#9ff0bf',
+  chrome: '#c7cfca',
+  handle: '#1f2321',
+  glass: 'rgba(214, 228, 221, 0.35)',
+  glassEdge: '#8aa396',
+  coffee: '#3a2114',
+  crema: '#c08045',
+  milk: '#efe3d3',
+  foam: '#fffaf2',
+  steam: '#9fb0a7',
+  focus: '#c08045',
+  font: "Poppins, 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+}
+
+const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+
+export const themeVars = (theme) =>
+  Object.entries(theme)
+    .map(([k, v]) => `--lcl-${kebab(k)}: ${v};`)
+    .join(' ')
+
+export const CSS = `
+.lcl {
+  box-sizing: border-box;
+  width: min(92vw, 340px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 20px 22px 22px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--lcl-background);
+  color: var(--lcl-text);
+  font: 15px/1.45 var(--lcl-font);
+  text-align: center;
+  box-shadow: 0 24px 60px rgb(0 10 10 / 35%);
+  overflow: auto;
+}
+.lcl *, .lcl *::before, .lcl *::after { box-sizing: inherit; }
+.lcl[open] { animation: lcl-in 0.28s ease-out; }
+.lcl::backdrop { background: rgb(0 10 10 / 55%); }
+.lcl:focus { outline: none; }
+.lcl:focus-visible { outline: 3px solid var(--lcl-focus); outline-offset: 3px; }
+
+.lcl-title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; color: var(--lcl-accent); }
+.lcl-machine { display: block; width: 100%; max-width: 210px; height: auto; margin: 0 auto; }
+.lcl-brand { font: 700 15px var(--lcl-font); letter-spacing: 3px; fill: var(--lcl-cream); }
+.lcl-brand-sub { font: 600 7px var(--lcl-font); letter-spacing: 2.4px; fill: var(--lcl-accent-light); }
+.lcl-screen-text { font: 700 13px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; fill: var(--lcl-screen-text); }
+.lcl-glass-edge { stroke: var(--lcl-glass-edge); }
+.lcl-steam { stroke: var(--lcl-steam); opacity: 0; }
+.lcl-stream, .lcl-steam-group, .lcl-spill { visibility: hidden; }
+
+.lcl[data-state='loading'] .lcl-stream { visibility: visible; }
+.lcl[data-state='loading'] .lcl-stream line { animation: lcl-pour 0.5s linear infinite; }
+.lcl[data-state='loading'] .lcl-led { animation: lcl-blink 1.2s ease-in-out infinite; }
+.lcl[data-state='ready'] .lcl-steam-group { visibility: visible; }
+.lcl[data-state='ready'] .lcl-steam { animation: lcl-steam 2.4s ease-in-out infinite; }
+.lcl[data-state='error'] .lcl-spill { visibility: visible; }
+
+.lcl-message { min-height: 2.9em; margin: 6px 0 10px; color: var(--lcl-muted); }
+.lcl[data-state='ready'] .lcl-message { color: var(--lcl-accent); font-weight: 600; }
+
+.lcl-bar { position: relative; height: 10px; border-radius: 999px; overflow: hidden; background: var(--lcl-cream); box-shadow: inset 0 0 0 1px var(--lcl-glass-edge); }
+.lcl-bar-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--lcl-crema); border-radius: inherit; transition: width 0.3s ease; }
+.lcl[data-mode='indeterminate'][data-state='loading'] .lcl-bar-fill { width: 35%; animation: lcl-slide 1.4s ease-in-out infinite; }
+.lcl-percent { margin: 6px 0 0; font-size: 0.85rem; color: var(--lcl-muted); font-variant-numeric: tabular-nums; }
+
+.lcl-actions { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+.lcl-actions:empty { display: none; }
+.lcl-btn {
+  min-height: 44px; padding: 10px 22px; border: 2px solid var(--lcl-accent); border-radius: 999px;
+  background: var(--lcl-accent); color: #fff; font: 600 0.95rem var(--lcl-font); cursor: pointer;
+}
+.lcl-btn:hover { filter: brightness(1.1); }
+.lcl-btn:focus-visible { outline: 3px solid var(--lcl-focus); outline-offset: 2px; }
+.lcl-btn-ghost { background: transparent; color: var(--lcl-accent); }
+
+.lcl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes lcl-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes lcl-pour { to { stroke-dashoffset: -34; } }
+@keyframes lcl-blink { 50% { opacity: 0.35; } }
+@keyframes lcl-steam { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes lcl-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
+
+/* Reduced motion: from the visitor's system setting, or forced with { reducedMotion: true }. */
+.lcl[data-reduced-motion] *, .lcl[data-reduced-motion] { animation: none !important; transition: none !important; }
+.lcl[data-reduced-motion][data-state='ready'] .lcl-steam { opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) {
+  .lcl *, .lcl { animation: none !important; transition: none !important; }
+  .lcl[data-state='ready'] .lcl-steam { opacity: 0.7; }
+}
+`
