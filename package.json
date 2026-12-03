@@ -1,8 +1,8 @@
 {
   "name": "litha-coffee-loading",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Framework-free loading modal: a Litha Espresso coffee machine fills your glass while your app loads. Accessible, reduced-motion aware, about 16 KB gzipped, no dependencies.",
-  "homepage": "https://github.com/XERELE-MDK/litha-coffee-loading#readme",
+  "homepage": "https://xerele-mdk.github.io/litha-coffee-loading/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/XERELE-MDK/litha-coffee-loading.git"

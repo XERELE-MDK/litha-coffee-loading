@@ -14,7 +14,7 @@ Plain JavaScript, no framework, no dependency, about **16 KB gzipped**. Built fo
 - Works with any framework through a standard web component, `<litha-coffee-loading>`
 - French and English built in, every text customisable; optional synthesised sound, off by default
 
-**Live demo:** _add the URL once deployed_
+**Live demo:** https://xerele-mdk.github.io/litha-coffee-loading/ · **[User guide and choosing guide](docs/GUIDE.md)** · **[Challenge submission file](docs/CHALLENGE.md)** · 3D version: [bytestorm-litha-coffee-loading-3d](https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d)
 
 ## Install
 
