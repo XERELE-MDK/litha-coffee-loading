@@ -1,5 +1,5 @@
-import { DRINKS, layerHeights } from './drinks.js'
-import { machineSvg, placeLayers, setGauge } from './machine.js'
+import { DRINKS } from './drinks.js'
+import { machineSvg, placeMachine } from './machine.js'
 import { closeupSvg, placeCloseup } from './closeup.js'
 import { fill, LABELS, MESSAGES } from './messages.js'
 import { createSound } from './sound.js'
@@ -483,11 +483,7 @@ export class CoffeeLoader {
       placeCloseup(this._svg, this._opts.drink, this._level)
       return
     }
-    const { glass, layers } = DRINKS[this._opts.drink]
-    placeLayers(this._svg, this._opts.drink, layerHeights(layers, this._level, glass.height - 5))
-    // The pressure needle trembles a little while pouring, like a real machine.
-    const wobble = this._state === 'loading' && !this._reducedMotion() ? Math.sin(performance.now() / 70) * 2.5 : 0
-    setGauge(this._svg, this._level, wobble)
+    placeMachine(this._svg, this._opts.drink, this._level)
   }
 
   _later(fn, ms) {

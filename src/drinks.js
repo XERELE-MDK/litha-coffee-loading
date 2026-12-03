@@ -1,24 +1,20 @@
-// Each drink = a glass shape + the layers that fill it, bottom to top.
+// Each drink = the layers that fill the glass, bottom to top (glass shapes live in machine.js).
 // `share` values add up to 1: with progress p, the first layers fill first.
-// Coordinates live in the 200 × 260 SVG viewBox drawn by machine.js.
 
 export const DRINKS = {
   espresso: {
-    glass: { x: 78, y: 186, width: 44, height: 40, handle: false },
     layers: [
       { color: 'coffee', share: 0.82 },
       { color: 'crema', share: 0.18, float: true },
     ],
   },
   lungo: {
-    glass: { x: 75, y: 174, width: 50, height: 52, handle: false },
     layers: [
       { color: 'coffee', share: 0.88 },
       { color: 'crema', share: 0.12, float: true },
     ],
   },
   cappuccino: {
-    glass: { x: 70, y: 178, width: 58, height: 48, handle: true },
     layers: [
       { color: 'coffee', share: 0.4 },
       { color: 'milk', share: 0.3 },
@@ -26,7 +22,6 @@ export const DRINKS = {
     ],
   },
   latte: {
-    glass: { x: 77, y: 170, width: 46, height: 56, handle: false },
     layers: [
       { color: 'milk', share: 0.5 },
       { color: 'coffee', share: 0.3 },

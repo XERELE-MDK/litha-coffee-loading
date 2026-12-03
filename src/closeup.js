@@ -46,10 +46,11 @@ export function closeupSvg({ uid, brand, logo }) {
     .map((y, i) => `<line x1="${8 - i * 2}" y1="${y}" x2="${192 + i * 2}" y2="${y}"/>`)
     .join('')
 
-  const steam = [0, 1, 2]
-    .map((i) => {
-      const x = cx - 12 + i * 12
-      return `<path class="lcl-steam" style="animation-delay:${i * 0.45}s" d="M${x} ${rimY - 14} q-5 -7 0 -14 q5 -7 0 -14" fill="none" stroke-width="2.6" stroke-linecap="round"/>`
+  const steam = [-22, -11, 0, 11, 22]
+    .map((dx, i) => {
+      const x = cx + dx
+      const h = 12 + (i % 2) * 5
+      return `<path class="lcl-steam" style="animation-delay:${(i * 0.37).toFixed(2)}s" d="M${x} ${rimY - 10} q-5 -${h / 2} 0 -${h} q5 -${h / 2} 0 -${h}" fill="none" stroke-width="${i % 2 ? 2.2 : 3}" stroke-linecap="round"/>`
     })
     .join('')
 
@@ -106,8 +107,6 @@ export function closeupSvg({ uid, brand, logo }) {
   <rect x="89" y="61" width="6" height="9" rx="2" fill="url(#${id('steel')})"/>
   <rect x="105" y="61" width="6" height="9" rx="2" fill="url(#${id('steel')})"/>
 
-  <g class="lcl-stream">${streams}</g>
-  <g class="lcl-drops" fill="var(--lcl-crema)">${drops}</g>
 
   <ellipse cx="${cx + 4}" cy="219" rx="46" ry="8" fill="#000" opacity=".28"/>
   <ellipse class="lcl-spill" cx="96" cy="223" rx="34" ry="5.5" fill="var(--lcl-coffee)"/>
@@ -130,6 +129,8 @@ export function closeupSvg({ uid, brand, logo }) {
     <g data-art-pos><g class="lcl-art"><path fill="var(--lcl-crema)" transform="scale(2.4 1.1)" d="M0 2.2C-4 -.5 -5 -3 -2.6 -3.4C-1.2 -3.6 -.3 -2.6 0 -1.8C.3 -2.6 1.2 -3.6 2.6 -3.4C5 -3 4 -.5 0 2.2Z"/></g></g>
   </g>
   <path d="M${cx - rimRx + 2} ${rimY - 2} A${rimRx} ${rimRy} 0 0 1 ${cx + rimRx - 2} ${rimY - 2}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>
+  <g class="lcl-stream">${streams}</g>
+  <g class="lcl-drops" fill="var(--lcl-crema)">${drops}</g>
   <g class="lcl-steam-group">${steam}</g>
   </g>
 </svg>`
@@ -173,7 +174,8 @@ export function placeCloseup(svg, drink, level) {
     art.style.display = layers.some((l) => l.color === 'foam') ? '' : 'none'
   }
   // Streams land on the surface; drops fall from the spouts to it.
-  const surfaceY = Math.min(cy - ry * 0.2, CUP.rimY + CUP.depth)
+  // Never below the front edge of the mouth: past it, the stream would be drawn over the cup's outside.
+  const surfaceY = Math.min(cy - ry * 0.2, CUP.rimY + CUP.innerRy - 1.5)
   svg.querySelectorAll('[data-stream]').forEach((line) => line.setAttribute('y2', surfaceY.toFixed(2)))
   svg.style.setProperty('--lcl-fall', `${Math.max(0, surfaceY - SPOUT_Y - 2).toFixed(1)}px`)
 }

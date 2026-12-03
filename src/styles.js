@@ -2,8 +2,9 @@
 // and the host page's CSS never breaks the loader.
 
 export const THEME = {
-  machine: '#165c2e', // Litha Espresso site green
-  machineDark: '#0f4120',
+  machine: '#2f3534', // anthracite body; set theme.machine to '#165c2e' for an all-green Litha machine
+  machineDark: '#1b1f1e',
+  panel: '#101413',
   accent: '#006638', // Litha Espresso logo green
   accentLight: '#7fd6a2',
   onAccent: '#ffffff',
@@ -16,14 +17,14 @@ export const THEME = {
   screenText: '#9ff0bf',
   chrome: '#c7cfca',
   handle: '#1f2321',
-  glass: 'rgba(214, 228, 221, 0.35)',
-  glassEdge: '#8aa396',
+  glass: 'rgba(255, 255, 255, 0.10)',
+  glassEdge: '#c3d0c9',
   coffee: '#3a2114',
   coffeeDeep: '#1f1009',
   crema: '#c08045',
   milk: '#efe3d3',
   foam: '#fffaf2',
-  steam: '#9fb0a7',
+  steam: '#e4ebe7',
   focus: '#c08045',
   // Close-up scene (scene: 'closeup')
   sceneTop: '#6b757b',
@@ -41,8 +42,9 @@ export const THEME = {
 // Dark variant: espresso-brown modal, same Litha greens. Used with prefers-color-scheme: dark,
 // or forced with { colorScheme: 'dark' }. Only the keys that change are listed.
 export const DARK_THEME = {
-  machine: '#1d6e3a',
-  machineDark: '#124d27',
+  machine: '#3a4140',
+  machineDark: '#222827',
+  panel: '#0e1211',
   accent: '#5fcf8f',
   accentLight: '#9be6b9',
   onAccent: '#0b1a11',
@@ -53,14 +55,14 @@ export const DARK_THEME = {
   screen: '#07170d',
   chrome: '#9aa39e',
   handle: '#0c0e0d',
-  glass: 'rgba(214, 228, 221, 0.10)',
-  glassEdge: '#7c8e84',
+  glass: 'rgba(255, 255, 255, 0.08)',
+  glassEdge: '#aebdb5',
   coffee: '#4a2a18',
   coffeeDeep: '#25130a',
   crema: '#c8894c',
   milk: '#e8dccb',
   foam: '#fff8ee',
-  steam: '#8b9891',
+  steam: '#d9e1dd',
   focus: '#e3a86a',
   sceneTop: '#3e4549',
   sceneBottom: '#16191b',
@@ -105,14 +107,14 @@ export const CSS = `
 
 .lcl-title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; color: var(--lcl-accent); }
 .lcl-machine { display: block; width: 100%; max-width: 210px; height: auto; margin: 0 auto; }
-.lcl-brand { font: 700 15px var(--lcl-font); letter-spacing: 3px; fill: var(--lcl-brand-text); }
+.lcl-brand { font: 600 7.5px var(--lcl-font); letter-spacing: 2.2px; fill: var(--lcl-brand-text); opacity: 0.9; }
 .lcl-brand-sub { font: 600 7px var(--lcl-font); letter-spacing: 2.4px; fill: var(--lcl-accent-light); }
 .lcl-badge-name { font: italic 700 10px Georgia, 'Times New Roman', serif; fill: var(--lcl-badge-text); }
 .lcl-badge-sub { font: 700 4.2px var(--lcl-font); letter-spacing: 0.5px; fill: var(--lcl-badge-text); }
 .lcl-surface { transition: opacity 0.6s ease; }
-.lcl-screen-text { font: 700 13px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; fill: var(--lcl-screen-text); }
+.lcl-screen-text { font: 700 11px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; fill: var(--lcl-screen-text); }
 .lcl-glass-edge { stroke: var(--lcl-glass-edge); }
-.lcl-steam { stroke: var(--lcl-steam); opacity: 0; }
+.lcl-steam { stroke: var(--lcl-steam); opacity: 0; transform-box: fill-box; transform-origin: bottom center; }
 .lcl-stream, .lcl-steam-group, .lcl-spill { visibility: hidden; }
 .lcl-drop, .lcl-art { opacity: 0; }
 .lcl-art { transform-box: fill-box; transform-origin: center; }
@@ -120,7 +122,8 @@ export const CSS = `
 .lcl[data-state='loading'] .lcl-stream { visibility: visible; }
 .lcl[data-state='loading'] .lcl-stream line { animation: lcl-pour 0.5s linear infinite; }
 .lcl[data-state='loading'] .lcl-led { animation: lcl-blink 1.2s ease-in-out infinite; }
-.lcl[data-state='ready'] .lcl-steam-group { visibility: visible; }
+.lcl[data-state='loading'] .lcl-steam-group, .lcl[data-state='ready'] .lcl-steam-group { visibility: visible; }
+.lcl[data-state='loading'] .lcl-steam { animation: lcl-steam-soft 2.8s ease-in-out infinite; }
 .lcl[data-state='ready'] .lcl-steam { animation: lcl-steam 2.4s ease-in-out infinite; }
 .lcl[data-state='loading'] .lcl-wave { animation: lcl-wave 0.9s linear infinite; }
 .lcl[data-state='ready'] .lcl-drop { animation: lcl-drop 0.55s ease-in 2 both; }
@@ -150,7 +153,8 @@ export const CSS = `
 @keyframes lcl-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
 @keyframes lcl-pour { to { stroke-dashoffset: -34; } }
 @keyframes lcl-blink { 50% { opacity: 0.35; } }
-@keyframes lcl-steam { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes lcl-steam { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes lcl-steam-soft { 0% { opacity: 0; transform: translateY(6px) scaleX(0.9); } 50% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(-12px) scaleX(1.15); } }
 @keyframes lcl-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
 @keyframes lcl-wave { to { transform: translateX(12px); } }
 @keyframes lcl-drop { 0% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--lcl-fall, 40px)); } }
@@ -159,8 +163,10 @@ export const CSS = `
 /* Reduced motion: from the visitor's system setting, or forced with { reducedMotion: true }. */
 .lcl[data-reduced-motion] *, .lcl[data-reduced-motion] { animation: none !important; transition: none !important; }
 .lcl[data-reduced-motion][data-state='ready'] .lcl-steam { opacity: 0.7; }
+.lcl[data-reduced-motion][data-state='loading'] .lcl-steam { opacity: 0.4; }
 @media (prefers-reduced-motion: reduce) {
   .lcl *, .lcl { animation: none !important; transition: none !important; }
   .lcl[data-state='ready'] .lcl-steam { opacity: 0.7; }
+  .lcl[data-state='loading'] .lcl-steam { opacity: 0.4; }
 }
 `

@@ -247,15 +247,15 @@ describe('CoffeeLoader', () => {
     expect(parts(l).dialog.getAttribute('style')).toContain('--lcl-machine: #123456')
   })
 
-  it('turns the gauge needle with the fill level', async () => {
+  it('fills the bar on the machine screen with the level', async () => {
     const l = make({ reducedMotion: true })
     l.start({ progress: 0 })
-    const needle = () => parts(l).root.querySelector('[data-needle]').getAttribute('transform')
+    const bar = () => Number(parts(l).root.querySelector('[data-screen-bar]').getAttribute('width'))
     await wait(30)
-    expect(needle()).toMatch(/^rotate\(-120\.00 /)
+    expect(bar()).toBe(0)
     l.setProgress(50)
     await wait(300)
-    expect(needle()).toMatch(/^rotate\(0\.00 /)
+    expect(bar()).toBeCloseTo(15)
   })
 
   it('draws a wavy surface in the colour of the top layer, hidden when empty', async () => {
@@ -329,7 +329,7 @@ describe('close-up scene', () => {
     const { root, dialog } = parts(l)
     expect(dialog.dataset.scene).toBe('closeup')
     expect(root.querySelector('.lcl-closeup')).not.toBeNull()
-    expect(root.querySelector('[data-needle]')).toBeNull()
+    expect(root.querySelector('[data-screen-bar]')).toBeNull()
   })
 
   it('raises and widens the surface as the cup fills', () => {
@@ -376,7 +376,7 @@ describe('close-up scene', () => {
     l.update({ scene: 'closeup' })
     expect(parts(l).root.querySelector('.lcl-closeup')).not.toBeNull()
     l.update({ scene: 'machine' })
-    expect(parts(l).root.querySelector('[data-needle]')).not.toBeNull()
+    expect(parts(l).root.querySelector('[data-screen-bar]')).not.toBeNull()
   })
 })
 

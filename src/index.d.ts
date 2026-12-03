@@ -5,6 +5,8 @@ export type LoaderEvent = 'start' | 'progress' | 'done' | 'error' | 'cancel' | '
 export interface CoffeeTheme {
   machine: string
   machineDark: string
+  /** Control panel and spout of the machine. */
+  panel: string
   accent: string
   accentLight: string
   /** Text colour on accent buttons. */

@@ -6,9 +6,9 @@
 Plain JavaScript, no framework, no dependency, about **12 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
 
 - Indeterminate loading **and** real progress from 0 to 100 %
-- Four drinks: espresso, lungo, cappuccino, latte, with a pressure gauge, a rippling surface, last drops and latte art
+- Four drinks: espresso, lungo, cappuccino, latte, with a rippling surface, steam while pouring, last drops and latte art
 - Automatic dark mode, following the system setting
-- Two scenes: the machine seen from the front, or a 2.5D close-up of a porcelain cup under the portafilter (`scene: 'closeup'`)
+- Two scenes: a modern machine (control panel, screen with progress bar, double-wall glass, drip grate, shadows and reflections), or a 2.5D close-up of a porcelain cup under the portafilter (`scene: 'closeup'`)
 - Accessible: native `<dialog>`, `role="progressbar"`, screen-reader announcements, keyboard, `prefers-reduced-motion`
 - Styles isolated in a Shadow DOM: your CSS cannot break it, it cannot break your CSS
 - Works with any framework through a standard web component, `<litha-coffee-loading>`
@@ -73,7 +73,7 @@ const response = await loader.fetch('/big-file.zip')
 | `cancelable` | boolean | `false` | Cancel button, and Escape cancels |
 | `reducedMotion` | `'auto' \| true` | `'auto'` | `'auto'` follows the system setting; `true` always reduces motion |
 | `colorScheme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `'auto'` follows the system light/dark setting; the others force it |
-| `scene` | `'machine' \| 'closeup'` | `'machine'` | Front view of the machine, or a 2.5D close-up of the cup under the portafilter |
+| `scene` | `'machine' \| 'closeup'` | `'machine'` | Front view of the modern machine, or a 2.5D close-up of the cup under the portafilter |
 | `logo` | string | — | Close-up scene: image URL printed on the cup (http(s), relative or `data:image`); otherwise a text badge from `brand` |
 | `container` | HTMLElement | `document.body` | Where the component is attached |
 
@@ -137,9 +137,9 @@ All colours are CSS custom properties inside the component. Pass any of them:
 new CoffeeLoader({ theme: { machine: '#165c2e', accent: '#006638', coffee: '#3a2114', font: 'Poppins, sans-serif' } })
 ```
 
-Keys: `machine`, `machineDark`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`; close-up scene: `sceneTop`, `sceneBottom`, `steel`, `steelDark`, `porcelain`, `porcelainShade`, `cremaLight`, `badge`, `badgeText`.
+Keys: `machine`, `machineDark`, `panel`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`; close-up scene: `sceneTop`, `sceneBottom`, `steel`, `steelDark`, `porcelain`, `porcelainShade`, `cremaLight`, `badge`, `badgeText`.
 Light and dark palettes are built in (`defaultTheme`, `darkTheme`); your `theme` overrides apply to both.
-Defaults use Litha Espresso's greens (`#165c2e`, `#006638`) and cream (`#fef6ec`). The default font list starts with Poppins but nothing is downloaded.
+Defaults: an anthracite machine with Litha Espresso's greens as accents (`#006638`) and its cream (`#fef6ec`). For an all-green Litha machine, pass `theme: { machine: '#165c2e', machineDark: '#0f4120' }`. The default font list starts with Poppins but nothing is downloaded.
 
 ## Accessibility
 
