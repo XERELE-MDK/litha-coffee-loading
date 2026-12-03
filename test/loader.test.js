@@ -167,6 +167,18 @@ describe('CoffeeLoader', () => {
     expect(parts(l).dialog.open).toBe(true)
   })
 
+  it('does not throw when destroyed right after closing (late close event)', async () => {
+    const errors = []
+    const onError = (e) => errors.push(e.error ?? e.message)
+    window.addEventListener('error', onError)
+    const l = make()
+    l.start().stop()
+    l.destroy()
+    await wait(20)
+    window.removeEventListener('error', onError)
+    expect(errors).toEqual([])
+  })
+
   it('stop() closes straight away', () => {
     const l = make()
     const stopped = vi.fn()
@@ -232,6 +244,50 @@ describe('CoffeeLoader', () => {
     expect(parts(l).root.querySelectorAll('[data-layer]').length).toBe(3)
     expect(parts(l).title).toBe('Brewing your coffee · Cappuccino')
     expect(parts(l).dialog.getAttribute('style')).toContain('--lcl-machine: #123456')
+  })
+
+  it('turns the gauge needle with the fill level', async () => {
+    const l = make({ reducedMotion: true })
+    l.start({ progress: 0 })
+    const needle = () => parts(l).root.querySelector('[data-needle]').getAttribute('transform')
+    await wait(30)
+    expect(needle()).toMatch(/^rotate\(-120\.00 /)
+    l.setProgress(50)
+    await wait(300)
+    expect(needle()).toMatch(/^rotate\(0\.00 /)
+  })
+
+  it('draws a wavy surface in the colour of the top layer, hidden when empty', async () => {
+    const l = make({ drink: 'cappuccino', reducedMotion: true })
+    l.start({ progress: 0 })
+    await wait(30)
+    const wave = () => parts(l).root.querySelector('[data-wave]')
+    expect(wave().style.display).toBe('none')
+    l.setProgress(55) // coffee .4 then milk: milk is on top
+    await wait(300)
+    expect(wave().style.display).toBe('')
+    expect(wave().getAttribute('fill')).toBe('var(--lcl-milk)')
+  })
+
+  it('adds latte art only to milk drinks', () => {
+    const milk = make({ drink: 'latte' })
+    milk.start()
+    expect(parts(milk).root.querySelector('.lcl-art')).not.toBeNull()
+    const espresso = make({ drink: 'espresso' })
+    espresso.start()
+    expect(parts(espresso).root.querySelector('.lcl-art')).toBeNull()
+  })
+
+  it('follows the system colour scheme unless one is forced', () => {
+    const auto = make()
+    auto.start()
+    expect(parts(auto).dialog.dataset.scheme).toBeUndefined()
+    const dark = make({ colorScheme: 'dark' })
+    dark.start()
+    expect(parts(dark).dialog.dataset.scheme).toBe('dark')
+    dark.update({ colorScheme: 'auto' })
+    expect(parts(dark).dialog.dataset.scheme).toBeUndefined()
+    expect(parts(dark).root.querySelector('style').textContent).toContain('prefers-color-scheme: dark')
   })
 
   it('can force reduced motion', () => {

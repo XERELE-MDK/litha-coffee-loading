@@ -14,7 +14,7 @@
     <header class="hero">
       <p class="eyebrow">Nuit de l'Info 2026 · Défi Litha Espresso Chartres</p>
       <h1>litha-coffee-loading</h1>
-      <p class="lead">Faites couler le café, pas les performances. Un indicateur de chargement en JavaScript pur, accessible, d'environ 8 Ko.</p>
+      <p class="lead">Faites couler le café, pas les performances. Un indicateur de chargement en JavaScript pur, accessible, d'environ 10 Ko.</p>
       <pre class="install"><code>npm install litha-coffee-loading</code></pre>
     </header>
 
@@ -38,6 +38,13 @@
           </label>
           <label>Couleur de la machine <input type="color" name="machine" value="#165c2e" /></label>
           <label>Couleur du café <input type="color" name="coffee" value="#3a2114" /></label>
+          <label>Thème de la fenêtre
+            <select name="colorScheme">
+              <option value="auto">Automatique (système)</option>
+              <option value="light">Clair</option>
+              <option value="dark">Sombre</option>
+            </select>
+          </label>
           <label class="check"><input type="checkbox" name="sound" /> Son (désactivé par défaut)</label>
           <label class="check"><input type="checkbox" name="cancelable" /> Annulable (bouton + Échap)</label>
           <label class="check"><input type="checkbox" name="reducedMotion" /> Forcer les animations réduites</label>

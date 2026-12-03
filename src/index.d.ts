@@ -7,7 +7,11 @@ export interface CoffeeTheme {
   machineDark: string
   accent: string
   accentLight: string
+  /** Text colour on accent buttons. */
+  onAccent: string
   cream: string
+  /** Brand text and light button on the machine. */
+  brandText: string
   background: string
   text: string
   muted: string
@@ -18,6 +22,8 @@ export interface CoffeeTheme {
   glass: string
   glassEdge: string
   coffee: string
+  /** Bottom of the coffee gradient. */
+  coffeeDeep: string
   crema: string
   milk: string
   foam: string
@@ -68,6 +74,8 @@ export interface CoffeeLoaderOptions {
   cancelable?: boolean
   /** 'auto' follows the system setting; `true` always reduces motion. Default 'auto'. */
   reducedMotion?: 'auto' | true
+  /** 'auto' follows the system light/dark setting; 'light' or 'dark' forces it. Default 'auto'. */
+  colorScheme?: 'auto' | 'light' | 'dark'
   /** Where the component is attached. Default document.body. */
   container?: HTMLElement
 }
@@ -98,4 +106,5 @@ export declare class CoffeeLoader {
 export declare function defineCoffeeLoaderElement(tagName?: string): CustomElementConstructor | undefined
 export declare const drinks: Drink[]
 export declare const defaultTheme: CoffeeTheme
+export declare const darkTheme: Partial<CoffeeTheme>
 export default CoffeeLoader

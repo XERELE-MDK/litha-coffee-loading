@@ -14,6 +14,7 @@ const options = () => {
     sound: data.has('sound'),
     cancelable: data.has('cancelable'),
     reducedMotion: data.has('reducedMotion') ? true : 'auto',
+    colorScheme: data.get('colorScheme'),
     theme: { machine: data.get('machine'), coffee: data.get('coffee') },
   }
 }

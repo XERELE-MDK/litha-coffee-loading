@@ -1,8 +1,8 @@
 import { DRINKS, layerHeights } from './drinks.js'
-import { machineSvg, placeLayers } from './machine.js'
+import { machineSvg, placeLayers, setGauge } from './machine.js'
 import { fill, LABELS, MESSAGES } from './messages.js'
 import { createSound } from './sound.js'
-import { CSS, THEME, themeVars } from './styles.js'
+import { CSS, themeVars } from './styles.js'
 
 const DEFAULTS = {
   drink: 'espresso',
@@ -18,6 +18,7 @@ const DEFAULTS = {
   closeDelay: 1600,
   cancelable: false,
   reducedMotion: 'auto', // 'auto' follows the system setting; true forces it
+  colorScheme: 'auto', // 'auto' follows the system setting; 'light' or 'dark' forces it
   container: undefined,
 }
 
@@ -317,8 +318,10 @@ export class CoffeeLoader {
     })
     // Some browsers close a modal on a repeated Escape even if `cancel` was prevented: stay in sync.
     // The `close` event is async: ignore a late one from a previous close if we have reopened since.
-    this._dialog.addEventListener('close', () => {
-      if (this._dialog.open) return
+    const dialog = this._dialog
+    dialog.addEventListener('close', () => {
+      // Also ignore it once destroy() has run: the instance no longer owns this dialog.
+      if (this._dialog !== dialog || dialog.open) return
       if (this._state === 'loading') this._cancel()
       else if (this._state !== 'idle') this.close()
     })
@@ -328,7 +331,11 @@ export class CoffeeLoader {
   }
 
   _applyTheme() {
-    this._dialog.setAttribute('style', themeVars({ ...THEME, ...this._opts.theme }))
+    // Default light and dark palettes live in the CSS; inline style only carries the user's overrides.
+    this._dialog.setAttribute('style', themeVars(this._opts.theme ?? {}))
+    const scheme = this._opts.colorScheme
+    if (scheme === 'light' || scheme === 'dark') this._dialog.dataset.scheme = scheme
+    else delete this._dialog.dataset.scheme
     if (this._opts.reducedMotion === true) this._dialog.setAttribute('data-reduced-motion', '')
     else this._dialog.removeAttribute('data-reduced-motion')
   }
@@ -466,6 +473,9 @@ export class CoffeeLoader {
     if (!this._svg) return
     const { glass, layers } = DRINKS[this._opts.drink]
     placeLayers(this._svg, this._opts.drink, layerHeights(layers, this._level, glass.height - 5))
+    // The pressure needle trembles a little while pouring, like a real machine.
+    const wobble = this._state === 'loading' && !this._reducedMotion() ? Math.sin(performance.now() / 70) * 2.5 : 0
+    setGauge(this._svg, this._level, wobble)
   }
 
   _later(fn, ms) {

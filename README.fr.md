@@ -3,10 +3,11 @@
 *Français · [English](README.md)*
 
 **Faites couler le café, pas les performances.** Une fenêtre de chargement où une machine Litha Espresso remplit un verre pendant que votre application charge.
-JavaScript pur, sans framework, sans dépendance, environ **8 Ko gzippé**. Réalisé pour la Nuit de l'Info 2026, défi Litha Espresso Chartres.
+JavaScript pur, sans framework, sans dépendance, environ **10 Ko gzippé**. Réalisé pour la Nuit de l'Info 2026, défi Litha Espresso Chartres.
 
 - Chargement indéterminé **et** vraie progression de 0 à 100 %
-- Quatre boissons : espresso, café long, cappuccino, latte
+- Quatre boissons : espresso, café long, cappuccino, latte, avec manomètre, surface qui ondule, dernières gouttes et latte art
+- Mode sombre automatique, qui suit le réglage du système
 - Accessible : `<dialog>` natif, `role="progressbar"`, annonces aux lecteurs d'écran, clavier, `prefers-reduced-motion`
 - Styles isolés dans un Shadow DOM : votre CSS ne peut pas le casser, il ne peut pas casser votre CSS
 - Fonctionne avec n'importe quel framework grâce à un composant web standard, `<litha-coffee-loading>`
@@ -70,6 +71,7 @@ const response = await loader.fetch('/gros-fichier.zip')
 | `closeDelay` | nombre (ms) | `1600` | Durée d'affichage du verre plein |
 | `cancelable` | booléen | `false` | Bouton Annuler, et Échap annule |
 | `reducedMotion` | `'auto' \| true` | `'auto'` | `'auto'` suit le réglage du système ; `true` réduit toujours les animations |
+| `colorScheme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `'auto'` suit le thème clair/sombre du système ; les autres valeurs l'imposent |
 | `container` | HTMLElement | `document.body` | Où le composant est attaché |
 
 ## Méthodes
@@ -132,7 +134,8 @@ Toutes les couleurs sont des propriétés CSS personnalisées à l'intérieur du
 new CoffeeLoader({ theme: { machine: '#165c2e', accent: '#006638', coffee: '#3a2114', font: 'Poppins, sans-serif' } })
 ```
 
-Clés : `machine`, `machineDark`, `accent`, `accentLight`, `cream`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`.
+Clés : `machine`, `machineDark`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`.
+Les palettes claire et sombre sont intégrées (`defaultTheme`, `darkTheme`) ; vos réglages `theme` s'appliquent aux deux.
 Les valeurs par défaut reprennent les verts de Litha Espresso (`#165c2e`, `#006638`) et sa couleur crème (`#fef6ec`). La liste de polices commence par Poppins, mais rien n'est téléchargé.
 
 ## Accessibilité
@@ -158,7 +161,7 @@ Navigateurs récents avec `<dialog>` (Chrome 37+, Edge 79+, Firefox 98+, Safari 
 ```bash
 npm install
 npm run dev         # page de démo avec rechargement à chaud
-npm run check       # tests + build + budget de poids (9 Ko gzip)
+npm run check       # tests + build + budget de poids (10 Ko gzip)
 npm run build:demo  # démo statique dans demo-dist/
 npm run stage       # vérifie, puis copie uniquement les fichiers publics dans publish/
 npm publish ./publish

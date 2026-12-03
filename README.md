@@ -3,10 +3,11 @@
 *English · [Français](README.fr.md)*
 
 **Brew the coffee, not the performance.** A loading modal where a Litha Espresso machine fills a glass while your app loads.
-Plain JavaScript, no framework, no dependency, about **8 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
+Plain JavaScript, no framework, no dependency, about **10 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
 
 - Indeterminate loading **and** real progress from 0 to 100 %
-- Four drinks: espresso, lungo, cappuccino, latte
+- Four drinks: espresso, lungo, cappuccino, latte, with a pressure gauge, a rippling surface, last drops and latte art
+- Automatic dark mode, following the system setting
 - Accessible: native `<dialog>`, `role="progressbar"`, screen-reader announcements, keyboard, `prefers-reduced-motion`
 - Styles isolated in a Shadow DOM: your CSS cannot break it, it cannot break your CSS
 - Works with any framework through a standard web component, `<litha-coffee-loading>`
@@ -70,6 +71,7 @@ const response = await loader.fetch('/big-file.zip')
 | `closeDelay` | number (ms) | `1600` | How long the full glass stays on screen |
 | `cancelable` | boolean | `false` | Cancel button, and Escape cancels |
 | `reducedMotion` | `'auto' \| true` | `'auto'` | `'auto'` follows the system setting; `true` always reduces motion |
+| `colorScheme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `'auto'` follows the system light/dark setting; the others force it |
 | `container` | HTMLElement | `document.body` | Where the component is attached |
 
 ## Methods
@@ -132,7 +134,8 @@ All colours are CSS custom properties inside the component. Pass any of them:
 new CoffeeLoader({ theme: { machine: '#165c2e', accent: '#006638', coffee: '#3a2114', font: 'Poppins, sans-serif' } })
 ```
 
-Keys: `machine`, `machineDark`, `accent`, `accentLight`, `cream`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`.
+Keys: `machine`, `machineDark`, `accent`, `accentLight`, `onAccent`, `cream`, `brandText`, `background`, `text`, `muted`, `screen`, `screenText`, `chrome`, `handle`, `glass`, `glassEdge`, `coffee`, `coffeeDeep`, `crema`, `milk`, `foam`, `steam`, `focus`, `font`.
+Light and dark palettes are built in (`defaultTheme`, `darkTheme`); your `theme` overrides apply to both.
 Defaults use Litha Espresso's greens (`#165c2e`, `#006638`) and cream (`#fef6ec`). The default font list starts with Poppins but nothing is downloaded.
 
 ## Accessibility
@@ -158,7 +161,7 @@ Modern browsers with `<dialog>` (Chrome 37+, Edge 79+, Firefox 98+, Safari 15.4+
 ```bash
 npm install
 npm run dev         # demo page with live reload
-npm run check       # tests + build + size budget (9 KB gzip)
+npm run check       # tests + build + size budget (10 KB gzip)
 npm run build:demo  # static demo in demo-dist/
 npm run stage       # checks, then copies only the public files to publish/
 npm publish ./publish
