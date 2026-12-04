@@ -5,7 +5,19 @@
   --ink: #13221a;
   --muted: #4a5a50;
   --crema: #a8672f;
+  --card: #fff; --field: #fff; --line: #dde7e0; --on-accent: #fff; --shade: rgb(22 92 46 / 8%); --hero: var(--green);
   color-scheme: light;
+}
+/* Dark page: chosen with the switch, or "Auto" on a dark system. */
+:root[data-theme='dark'] {
+  --cream: #17120e; --ink: #f3ece2; --muted: #c4b8a8; --green-logo: #7fd6a2; --card: #221a14; --field: #17120e; --line: #3a2f26; --on-accent: #0b1a11; --shade: rgb(0 0 0 / 35%); --hero: #0f3a20;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    --cream: #17120e; --ink: #f3ece2; --muted: #c4b8a8; --green-logo: #7fd6a2; --card: #221a14; --field: #17120e; --line: #3a2f26; --on-accent: #0b1a11; --shade: rgb(0 0 0 / 35%); --hero: #0f3a20;
+  color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -22,7 +34,7 @@ body {
 .skip { position: absolute; left: 1rem; top: -4rem; padding: 0.6rem 1rem; background: var(--green); color: #fff; border-radius: 999px; z-index: 10; }
 .skip:focus { top: 1rem; }
 
-.hero { padding: 3.5rem clamp(1rem, 5vw, 4rem) 2.5rem; background: var(--green); color: #fff; }
+.hero { padding: 3.5rem clamp(1rem, 5vw, 4rem) 2.5rem; background: var(--hero); color: #fff; }
 .hero h1 { margin: 0.2rem 0; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; letter-spacing: -0.02em; }
 .eyebrow { margin: 0; color: #bfe8cf; font-weight: 600; }
 .lead { max-width: 40rem; font-size: 1.15rem; }
@@ -31,17 +43,17 @@ body {
 body { overflow-x: hidden; }
 main { width: min(60rem, 100%); margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2rem) 3rem; }
 
-.card { margin-bottom: 1.5rem; padding: 1.5rem; background: #fff; border-radius: 18px; box-shadow: 0 2px 14px rgb(22 92 46 / 8%); }
+.card { margin-bottom: 1.5rem; padding: 1.5rem; background: var(--card); border-radius: 18px; box-shadow: 0 2px 14px var(--shade); }
 .card h2 { margin-top: 0; color: var(--green-logo); }
 
 .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.8rem 1.2rem; margin-bottom: 1.2rem; }
 .options label { display: grid; gap: 0.3rem; min-width: 0; font-weight: 600; }
 .options .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
-select, input[type='color'] { max-width: 100%; min-height: 44px; font: inherit; border: 1px solid #b7c6bd; border-radius: 10px; background: #fff; }
+select, input[type='color'] { max-width: 100%; min-height: 44px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); }
 input[type='checkbox'] { width: 1.2rem; height: 1.2rem; accent-color: var(--green-logo); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-button { min-height: 44px; padding: 0.6rem 1.1rem; border: 2px solid var(--green-logo); border-radius: 999px; background: var(--green-logo); color: #fff; font-weight: 600; font-size: 0.95rem; font-family: inherit; cursor: pointer; }
+button { min-height: 44px; padding: 0.6rem 1.1rem; border: 2px solid var(--green-logo); border-radius: 999px; background: var(--green-logo); color: var(--on-accent); font-weight: 600; font-size: 0.95rem; font-family: inherit; cursor: pointer; }
 button:hover { filter: brightness(1.12); }
 button.ghost { background: transparent; color: var(--green-logo); }
 button code { background: rgb(255 255 255 / 18%); }
@@ -58,7 +70,7 @@ a { color: var(--green-logo); }
 .hero-links a { color: #fff; font-weight: 600; }
 .jury { border: 2px solid var(--green-logo); }
 .jury table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
-.jury th, .jury td { padding: 0.55rem 0.5rem; border-bottom: 1px solid #dde7e0; text-align: left; vertical-align: middle; }
+.jury th, .jury td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .jury th { color: var(--muted); font-size: 0.9rem; }
 .jury td:last-child { width: 42%; }
 .jury h3 { margin: 1.4rem 0 0.6rem; }
@@ -66,7 +78,11 @@ a.button { display: inline-flex; align-items: center; min-height: 44px; padding:
 @media (max-width: 34rem) {
   .jury thead { display: none; }
   .jury tr, .jury td { display: block; width: auto !important; border: 0; padding: 0.25rem 0; }
-  .jury tr { padding: 0.6rem 0; border-bottom: 1px solid #dde7e0; }
+  .jury tr { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
 }
 
 footer { padding: 2rem; text-align: center; color: var(--muted); }
+
+.theme-switch { position: absolute; top: 1rem; right: 1rem; z-index: 5; display: flex; gap: 0.25rem; padding: 0.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
+.theme-switch button { min-height: 36px; padding: 0.3rem 0.8rem; border: 0; background: transparent; color: var(--ink); font-size: 0.85rem; }
+.theme-switch button[aria-pressed='true'] { background: var(--green-logo); color: var(--on-accent); }

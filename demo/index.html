@@ -7,10 +7,19 @@
     <meta name="theme-color" content="#165c2e" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23165c2e'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle'%3E☕%3C/text%3E%3C/svg%3E" />
     <title>litha-coffee-loading · Démo</title>
+    <script>
+      // Applied before the page paints, so a light page never flashes dark (or the opposite).
+      document.documentElement.dataset.theme = localStorage.getItem('lcl-demo-theme') || 'auto'
+    </script>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <a class="skip" href="#main">Aller au contenu</a>
+    <div class="theme-switch" role="group" aria-label="Thème de la page">
+      <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Clair</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Sombre</button>
+    </div>
     <header class="hero">
       <p class="eyebrow">Nuit de l'Info 2026 · Défi Litha Espresso Chartres</p>
       <h1>litha-coffee-loading</h1>

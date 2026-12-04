@@ -28,6 +28,22 @@ const options = () => {
 }
 
 const loader = new CoffeeLoader(options())
+
+// Page theme switch (auto / light / dark): also drives the loader's window theme selector.
+const themeButtons = document.querySelectorAll('[data-theme-choice]')
+const applyTheme = (choice) => {
+  document.documentElement.dataset.theme = choice
+  themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice)))
+  form.elements.colorScheme.value = choice
+  loader.update(options())
+  jury?.update({ colorScheme: choice })
+}
+themeButtons.forEach((b) =>
+  b.addEventListener('click', () => {
+    localStorage.setItem('lcl-demo-theme', b.dataset.themeChoice)
+    applyTheme(b.dataset.themeChoice)
+  }),
+)
 form.addEventListener('change', () => loader.update(options()))
 loader.on('done', () => say('Événement « done » : café prêt.'))
 loader.on('cancel', () => say('Événement « cancel » : chargement annulé.'))
@@ -116,8 +132,9 @@ const jurySay = (text) => {
 }
 const litha = { machine: 'classic', messages: 'litha', locale: 'fr', closeDelay: 1400 }
 const jury = new CoffeeLoader(litha)
+applyTheme(document.documentElement.dataset.theme || 'auto')
 const run = async (opts, steps) => {
-  jury.update({ ...litha, reducedMotion: 'auto', drink: 'espresso', cup: 'glass', ...opts })
+  jury.update({ ...litha, colorScheme: form.elements.colorScheme.value, reducedMotion: 'auto', drink: 'espresso', cup: 'glass', ...opts })
   await steps()
 }
 const fill = async (step = 4, delay = 150) => {
