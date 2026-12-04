@@ -6,11 +6,12 @@
 
 | | Link |
 |---|---|
-| npm package (2D, main deliverable) | https://www.npmjs.com/package/litha-coffee-loading |
-| npm package (3D, bonus) | https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d |
+| npm package (3D, our main submission) | https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d |
+| 3D live demo and its own submission file | https://defi-sec2-bytestorm.nuit2026.com/ · [CHALLENGE.md](https://github.com/XERELE-MDK/bytestorm-litha-coffee-loading-3d/blob/main/docs/CHALLENGE.md) |
+| npm package (2D, light version, also the 3D fallback) | https://www.npmjs.com/package/litha-coffee-loading |
 | 2D source | https://github.com/XERELE-MDK/litha-coffee-loading |
 | 3D source | https://github.com/XERELE-MDK/bytestorm-litha-coffee-loading-3d |
-| Live demo | https://xerele-mdk.github.io/litha-coffee-loading/ *(published with GitHub Pages)* |
+| 2D live demo | https://xerele-mdk.github.io/litha-coffee-loading/ *(published with GitHub Pages)* |
 | User guide and choosing guide | [GUIDE.md](GUIDE.md) |
 
 ## What the challenge asks
@@ -41,7 +42,7 @@ Turn a loading time into a coffee break: a loading indicator in a modal, where a
 | Funny messages | ✅ ten rotating messages in French and English ("Grinding the bytes…"), or `messages: 'litha'`: facts published by Litha Espresso (in-house roasting, wood-pellet roaster, coffee shipped by sail), in our own words |
 | Optional sound, off by default | ✅ `sound: true`; synthesised (no audio file) |
 | React, Vue.js, Angular integration… | ✅ web component usable anywhere, React, Vue, Angular and Svelte examples in the user guide |
-| Automated tests | ✅ 47 tests (2D) + 17 tests (3D), run before every publish |
+| Automated tests | ✅ 47 tests (2D) + 24 tests (3D), run before every publish |
 | Smaller weight, lower resource use | ✅ ~17 KB gzipped, no dependency; animation stops as soon as the modal closes; 4 updates/s under reduced motion |
 
 Beyond the brief:
@@ -50,7 +51,7 @@ Beyond the brief:
 - **Time left** estimated from the real speed ("62% · ≈ 4s").
 - **`CoffeeLoader.watchFetch()`**: one line shows the loader for every slow request of an app, never for fast ones.
 - **Jury section** at the top of the demo: every requirement with a button that proves it live.
-- **Real-time 3D version** (separate package), modelled in Blender by script and shown in WebGL, with an automatic fallback to 2D.
+- **Real-time 3D version** (separate package): 3 machines × 6 containers modelled in Blender by script, including a Litha green and cream machine and a green Litha paper cup, shown in WebGL, with an automatic fallback to 2D.
 
 ## Accessibility
 
@@ -66,7 +67,7 @@ Beyond the brief:
 - Zero dependency, no font or image downloaded: the machine is generated SVG, the sound is synthesised.
 - The DOM is created on first display only; the animation loop runs only while the modal is open.
 - Size budget checked automatically on every build (`npm run size`).
-- The 3D version downloads three.js and the models only the first time it opens, and shows the 2D machine first.
+- The 3D version downloads three.js and the models only the first time it opens (or on `preload()`), then keeps them in memory.
 
 ## How relevant is our work to the brief
 
@@ -76,7 +77,7 @@ Beyond the brief:
 1. **"In Litha Espresso colours".** The default machine (`modern`) is anthracite with Litha green accents, inspired by real professional machines. The most brand-faithful look is `machine: 'classic'` (all green) or `theme: { machine: '#165c2e' }`. We show both to the jury.
 2. **The logo.** We did not copy Litha's registered logo; a "Litha ESPRESSO" text badge stands in, and the `logo` option takes the official file if we are given it.
 3. **"Exact" machine.** We had no official Litha machine model: our machines are original designs inspired by photos of professional machines, copying no brand.
-4. **3D is a bonus**, heavier (three.js): the main deliverable stays the light 2D package.
+4. **2D or 3D.** Our main submission is the 3D package; this 2D package is its lighter fallback, also published on its own for sites that want no 3D.
 
 ## Try it in 2 minutes
 

@@ -116,7 +116,7 @@ CoffeeLoader.setDefaults({ machine: 'classic', cup: 'cup', drink: 'espresso' })
 | Situation | Choix |
 |---|---|
 | Site public, mobile, connexion lente, écoconception | **2D** `litha-coffee-loading` (~17 Ko, aucune dépendance) |
-| Application qui utilise déjà three.js, vitrine, salon, borne | **3D** `bytestorm-litha-coffee-loading-3d` (s'affiche d'abord en 2D, puis charge three.js et les modèles) |
+| Application qui utilise déjà three.js, vitrine, salon, borne | **3D** `bytestorm-litha-coffee-loading-3d` (charge three.js et les modèles à la première ouverture ; `machine: 'litha'` et `cup: 'paper'` pour le vert Litha) |
 | Doute | 2D : la 3D n'apporte rien si le chargement dure moins d'une seconde |
 
 ### Quelle machine ?

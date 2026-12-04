@@ -6,11 +6,12 @@
 
 | | Lien |
 |---|---|
-| Paquet npm (2D, livrable principal) | https://www.npmjs.com/package/litha-coffee-loading |
-| Paquet npm (3D, bonus) | https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d |
+| Paquet npm (3D, notre rendu principal) | https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d |
+| Démo 3D en ligne et son propre dossier du défi | https://defi-sec2-bytestorm.nuit2026.com/ · [CHALLENGE.fr.md](https://github.com/XERELE-MDK/bytestorm-litha-coffee-loading-3d/blob/main/docs/CHALLENGE.fr.md) |
+| Paquet npm (2D, version légère, aussi le repli de la 3D) | https://www.npmjs.com/package/litha-coffee-loading |
 | Code source 2D | https://github.com/XERELE-MDK/litha-coffee-loading |
 | Code source 3D | https://github.com/XERELE-MDK/bytestorm-litha-coffee-loading-3d |
-| Démo en ligne | https://xerele-mdk.github.io/litha-coffee-loading/ *(publiée avec GitHub Pages)* |
+| Démo 2D en ligne | https://xerele-mdk.github.io/litha-coffee-loading/ *(publiée avec GitHub Pages)* |
 | Mode d'emploi et guide des choix | [GUIDE.fr.md](GUIDE.fr.md) |
 
 ## Ce que demande le défi
@@ -41,7 +42,7 @@ Transformer un temps de chargement en pause-café : un indicateur de chargement 
 | Messages humoristiques | ✅ dix messages FR et EN qui défilent (« Mouture des octets… »), ou `messages: 'litha'` : des faits publiés par Litha Espresso (torréfaction maison, torréfacteur à granulés de bois, café transporté à la voile), reformulés par nous |
 | Ambiance sonore facultative, désactivée par défaut | ✅ `sound: true` ; son synthétisé (aucun fichier audio) |
 | Intégration React, Vue.js, Angular… | ✅ composant web utilisable partout, exemples React, Vue, Angular, Svelte dans le mode d'emploi |
-| Tests automatisés | ✅ 47 tests (2D) + 17 tests (3D), lancés avant chaque publication |
+| Tests automatisés | ✅ 47 tests (2D) + 24 tests (3D), lancés avant chaque publication |
 | Optimiser le poids et limiter la consommation | ✅ ~17 Ko gzippé sans dépendance ; animation arrêtée dès la fermeture ; 4 mises à jour/s en mode animations réduites |
 
 Et au-delà de l'énoncé :
@@ -50,7 +51,7 @@ Et au-delà de l'énoncé :
 - **Temps restant** estimé d'après la vitesse réelle (« 62 % · ≈ 4 s »).
 - **`CoffeeLoader.watchFetch()`** : une ligne affiche le chargeur pour chaque requête lente d'une application, jamais pour les rapides.
 - **Section jury** en haut de la démo : chaque exigence avec un bouton qui la prouve en direct.
-- **Version 3D temps réel** (paquet séparé), modélisée dans Blender par script et affichée en WebGL, avec retour automatique à la 2D.
+- **Version 3D temps réel** (paquet séparé) : 3 machines × 6 récipients modélisés dans Blender par script, dont une machine verte et crème Litha et un gobelet en carton vert Litha, affichés en WebGL, avec retour automatique à la 2D.
 
 ## Accessibilité
 
@@ -66,7 +67,7 @@ Et au-delà de l'énoncé :
 - Zéro dépendance, aucune police ni image téléchargée : la machine est un SVG généré, le son est synthétisé.
 - Le DOM n'est créé qu'au premier affichage, la boucle d'animation ne tourne que fenêtre ouverte.
 - Budget de poids vérifié automatiquement à chaque build (`npm run size`).
-- La version 3D ne télécharge three.js et les modèles qu'à la première ouverture, et s'affiche d'abord en 2D.
+- La version 3D ne télécharge three.js et les modèles qu'à la première ouverture (ou avec `preload()`), puis les garde en mémoire.
 
 ## Pertinence de notre travail par rapport à l'énoncé
 
@@ -76,7 +77,7 @@ Et au-delà de l'énoncé :
 1. **« Aux couleurs de Litha Espresso ».** La machine par défaut (`modern`) est anthracite avec des accents verts Litha, inspirée des machines professionnelles réelles. La version la plus fidèle à la charte est `machine: 'classic'` (entièrement verte) ou `theme: { machine: '#165c2e' }`. Pour le jury, nous montrons les deux.
 2. **Le logo.** Nous n'avons pas reproduit le logo déposé de Litha ; un badge texte « Litha ESPRESSO » le remplace, et l'option `logo` accepte le fichier officiel s'il nous est fourni.
 3. **Machine « exacte ».** Nous n'avions pas de modèle officiel de machine Litha : nos machines sont des créations originales inspirées de photos de machines professionnelles, sans copier de marque.
-4. **La 3D est un bonus**, plus lourde (three.js) : le livrable principal reste le paquet 2D léger.
+4. **2D ou 3D.** Notre rendu principal est le paquet 3D ; ce paquet 2D est son repli plus léger, aussi publié seul pour les sites qui ne veulent pas de 3D.
 
 ## Tester en 2 minutes
 
