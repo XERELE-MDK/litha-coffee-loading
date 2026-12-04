@@ -11,7 +11,7 @@
 | Paquet npm (2D, version légère, aussi le repli de la 3D) | https://www.npmjs.com/package/litha-coffee-loading |
 | Code source 2D | https://github.com/XERELE-MDK/litha-coffee-loading |
 | Code source 3D | https://github.com/XERELE-MDK/bytestorm-litha-coffee-loading-3d |
-| Démo 2D en ligne | https://xerele-mdk.github.io/litha-coffee-loading/ *(publiée avec GitHub Pages)* |
+| Démo en ligne | https://defi-sec2-bytestorm.nuit2026.com/ (le dessin 2D s'y affiche avec `render3d: false` ou sans WebGL) |
 | Mode d'emploi et guide des choix | [GUIDE.fr.md](GUIDE.fr.md) |
 
 ## Ce que demande le défi
@@ -27,7 +27,7 @@ Transformer un temps de chargement en pause-café : un indicateur de chargement 
 | Déclencher et arrêter le loader depuis JavaScript | `start()`, `stop()`, `done()`, `fail()`, `close()`, plus `track(promise)`, `fetch()` et `CoffeeLoader.wrap()` | README, section *Methods* ; démo |
 | Chargement à durée indéterminée **et** progression réelle 0-100 % | Sans `setProgress()`, le verre monte doucement sans jamais paraître fini trop tôt ; avec, il suit la vraie valeur. `loader.fetch()` lit la vraie progression d'un téléchargement | Démo : « Chargement indéterminé », « Progression réelle », « Téléchargement avec `loader.fetch()` » |
 | Composant JavaScript autonome, indépendant de tout framework | Aucune dépendance ; styles isolés dans un Shadow DOM ; plus un composant web standard `<litha-coffee-loading>` | `npm ls` : zéro dépendance |
-| Paquet npm installable et publié | `npm install litha-coffee-loading` (version 1.5.0) ; formats ES module et UMD/CDN, types TypeScript | `npm view litha-coffee-loading` |
+| Paquet npm installable et publié | `npm install litha-coffee-loading` (version 1.5.1) ; formats ES module et UMD/CDN, types TypeScript | `npm view litha-coffee-loading` |
 | Documentation : installation, utilisation, personnalisation | README anglais et français, mode d'emploi, guide des choix | Liens ci-dessus |
 | Page web de démonstration en ligne | Page de démo complète (toutes les options, code d'exemple), avec une section jury qui prouve chaque exigence en un clic | Lien « Démo en ligne » |
 | Interface responsive et accessible, `prefers-reduced-motion` | Testé jusqu'à 293 px de large ; voir la section Accessibilité | Réduire la fenêtre ; activer « réduire les animations » du système |

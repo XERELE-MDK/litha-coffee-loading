@@ -11,7 +11,7 @@
 | npm package (2D, light version, also the 3D fallback) | https://www.npmjs.com/package/litha-coffee-loading |
 | 2D source | https://github.com/XERELE-MDK/litha-coffee-loading |
 | 3D source | https://github.com/XERELE-MDK/bytestorm-litha-coffee-loading-3d |
-| 2D live demo | https://xerele-mdk.github.io/litha-coffee-loading/ *(published with GitHub Pages)* |
+| Live demo | https://defi-sec2-bytestorm.nuit2026.com/ (the 2D drawing is shown there with `render3d: false` or without WebGL) |
 | User guide and choosing guide | [GUIDE.md](GUIDE.md) |
 
 ## What the challenge asks
@@ -27,7 +27,7 @@ Turn a loading time into a coffee break: a loading indicator in a modal, where a
 | Start and stop the loader from JavaScript | `start()`, `stop()`, `done()`, `fail()`, `close()`, plus `track(promise)`, `fetch()` and `CoffeeLoader.wrap()` | README, *Methods*; demo |
 | Indeterminate loading **and** real 0-100 % progress | Without `setProgress()` the glass rises slowly and never looks finished too early; with it, it follows the real value. `loader.fetch()` reads a download's real progress | Demo: "indeterminate", "real progress", "`loader.fetch()` download" |
 | Standalone, framework-free JavaScript component | No dependency; styles isolated in a Shadow DOM; plus a standard `<litha-coffee-loading>` web component | `npm ls`: zero dependencies |
-| Installable npm package, published | `npm install litha-coffee-loading` (version 1.5.0); ES module and UMD/CDN builds, TypeScript types | `npm view litha-coffee-loading` |
+| Installable npm package, published | `npm install litha-coffee-loading` (version 1.5.1); ES module and UMD/CDN builds, TypeScript types | `npm view litha-coffee-loading` |
 | Documentation: install, use, customise | README in English and French, user guide, choosing guide | Links above |
 | Online demo page | Full demo page (every option, sample code), with a jury section that proves each requirement in one click | "Live demo" link |
 | Responsive and accessible UI, `prefers-reduced-motion` | Tested down to 293 px wide; see Accessibility | Shrink the window; turn on the system's reduce-motion setting |

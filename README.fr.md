@@ -14,7 +14,7 @@ JavaScript pur, sans framework, sans dépendance, environ **17 Ko gzippé**. Ré
 - Fonctionne avec n'importe quel framework grâce à un composant web standard, `<litha-coffee-loading>`
 - Français et anglais intégrés, tous les textes personnalisables ; son synthétisé facultatif, coupé par défaut
 
-**Démo en ligne :** https://xerele-mdk.github.io/litha-coffee-loading/ · **[Mode d'emploi et guide des choix](docs/GUIDE.fr.md)** · **[Dossier du défi](docs/CHALLENGE.fr.md)** · Version 3D : [bytestorm-litha-coffee-loading-3d](https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d)
+**Démo en ligne :** https://defi-sec2-bytestorm.nuit2026.com/ · **[Mode d'emploi et guide des choix](docs/GUIDE.fr.md)** · **[Dossier du défi](docs/CHALLENGE.fr.md)** · Version 3D : [bytestorm-litha-coffee-loading-3d](https://www.npmjs.com/package/bytestorm-litha-coffee-loading-3d)
 
 ## Installation
 
