@@ -53,4 +53,20 @@ pre { overflow-x: auto; padding: 1rem; background: #0f2a19; color: #e6f5ea; bord
 code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.92em; padding: 0.1em 0.3em; border-radius: 4px; background: var(--cream); }
 pre code { padding: 0; background: none; }
 
+a { color: var(--green-logo); }
+.hero-links { margin: 1rem 0 0; }
+.hero-links a { color: #fff; font-weight: 600; }
+.jury { border: 2px solid var(--green-logo); }
+.jury table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.jury th, .jury td { padding: 0.55rem 0.5rem; border-bottom: 1px solid #dde7e0; text-align: left; vertical-align: middle; }
+.jury th { color: var(--muted); font-size: 0.9rem; }
+.jury td:last-child { width: 42%; }
+.jury h3 { margin: 1.4rem 0 0.6rem; }
+a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.6rem 1.1rem; border: 2px solid var(--green-logo); border-radius: 999px; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+@media (max-width: 34rem) {
+  .jury thead { display: none; }
+  .jury tr, .jury td { display: block; width: auto !important; border: 0; padding: 0.25rem 0; }
+  .jury tr { padding: 0.6rem 0; border-bottom: 1px solid #dde7e0; }
+}
+
 footer { padding: 2rem; text-align: center; color: var(--muted); }

@@ -115,7 +115,7 @@ CoffeeLoader.setDefaults({ machine: 'classic', cup: 'cup', drink: 'espresso' })
 
 | Situation | Choix |
 |---|---|
-| Site public, mobile, connexion lente, écoconception | **2D** `litha-coffee-loading` (~16 Ko, aucune dépendance) |
+| Site public, mobile, connexion lente, écoconception | **2D** `litha-coffee-loading` (~17 Ko, aucune dépendance) |
 | Application qui utilise déjà three.js, vitrine, salon, borne | **3D** `bytestorm-litha-coffee-loading-3d` (s'affiche d'abord en 2D, puis charge three.js et les modèles) |
 | Doute | 2D : la 3D n'apporte rien si le chargement dure moins d'une seconde |
 
@@ -143,7 +143,9 @@ C'est un clin d'œil à la durée : **espresso** pour une attente courte, **caf�
 
 | Question | Recommandation |
 |---|---|
-| Durée connue ? | Oui → `setProgress()` ; non → laissez l'indéterminé (le verre ne paraît jamais fini trop tôt) |
+| Durée connue ? | Oui → `setProgress()` (le temps restant s'affiche tout seul ; `timeLeft: false` le masque) ; non → laissez l'indéterminé (le verre ne paraît jamais fini trop tôt) |
+| Beaucoup de requêtes dans l'application ? | `CoffeeLoader.watchFetch()` une seule fois au démarrage plutôt qu'un chargeur par appel |
+| Quels messages ? | Les drôles pour un public général ; `messages: 'litha'` sur un site Litha Espresso ou pour la démo au partenaire |
 | Moins de 400 ms d'attente ? | N'affichez rien : un chargeur qui clignote gêne plus qu'il n'aide |
 | L'utilisateur doit-il pouvoir annuler ? | `cancelable: true` et écoutez l'événement `cancel` pour interrompre votre requête |
 | Fermeture automatique ? | Gardez `autoClose: true` ; `false` seulement si le résultat doit être lu avant de continuer |

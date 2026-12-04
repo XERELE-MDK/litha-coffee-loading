@@ -26,9 +26,9 @@ Turn a loading time into a coffee break: a loading indicator in a modal, where a
 | Start and stop the loader from JavaScript | `start()`, `stop()`, `done()`, `fail()`, `close()`, plus `track(promise)`, `fetch()` and `CoffeeLoader.wrap()` | README, *Methods*; demo |
 | Indeterminate loading **and** real 0-100 % progress | Without `setProgress()` the glass rises slowly and never looks finished too early; with it, it follows the real value. `loader.fetch()` reads a download's real progress | Demo: "indeterminate", "real progress", "`loader.fetch()` download" |
 | Standalone, framework-free JavaScript component | No dependency; styles isolated in a Shadow DOM; plus a standard `<litha-coffee-loading>` web component | `npm ls`: zero dependencies |
-| Installable npm package, published | `npm install litha-coffee-loading` (version 1.4.1); ES module and UMD/CDN builds, TypeScript types | `npm view litha-coffee-loading` |
+| Installable npm package, published | `npm install litha-coffee-loading` (version 1.5.0); ES module and UMD/CDN builds, TypeScript types | `npm view litha-coffee-loading` |
 | Documentation: install, use, customise | README in English and French, user guide, choosing guide | Links above |
-| Online demo page | Full demo page (every option, sample code) | "Live demo" link |
+| Online demo page | Full demo page (every option, sample code), with a jury section that proves each requirement in one click | "Live demo" link |
 | Responsive and accessible UI, `prefers-reduced-motion` | Tested down to 293 px wide; see Accessibility | Shrink the window; turn on the system's reduce-motion setting |
 
 ## "Going further" ideas
@@ -38,15 +38,18 @@ Turn a loading time into a coffee break: a loading indicator in a modal, where a
 | Several drinks | ✅ espresso, lungo, cappuccino, latte, each with its own layers |
 | Custom colours and messages | ✅ `theme` (every colour), `labels`, `messages`, `brand`, `logo` |
 | Visual effects: steam, foam, beans | ✅ steam while and after pouring, marbled crema, foam, latte art, rippling surface, drops, a spill on error |
-| Funny messages | ✅ ten rotating messages in French and English ("Grinding the bytes…") |
+| Funny messages | ✅ ten rotating messages in French and English ("Grinding the bytes…"), or `messages: 'litha'`: facts published by Litha Espresso (in-house roasting, wood-pellet roaster, coffee shipped by sail), in our own words |
 | Optional sound, off by default | ✅ `sound: true`; synthesised (no audio file) |
 | React, Vue.js, Angular integration… | ✅ web component usable anywhere, React, Vue, Angular and Svelte examples in the user guide |
-| Automated tests | ✅ 44 tests (2D) + 17 tests (3D), run before every publish |
-| Smaller weight, lower resource use | ✅ ~16 KB gzipped, no dependency; animation stops as soon as the modal closes; 4 updates/s under reduced motion |
+| Automated tests | ✅ 47 tests (2D) + 17 tests (3D), run before every publish |
+| Smaller weight, lower resource use | ✅ ~17 KB gzipped, no dependency; animation stops as soon as the modal closes; 4 updates/s under reduced motion |
 
 Beyond the brief:
 - **Styles to choose from**: 3 machines (modern, silver, classic green) and 5 containers (double-wall glass, ribbed glass, mug, cup and saucer, latte cup), one look per page (`CoffeeLoader.setDefaults`).
 - Automatic **dark mode**.
+- **Time left** estimated from the real speed ("62% · ≈ 4s").
+- **`CoffeeLoader.watchFetch()`**: one line shows the loader for every slow request of an app, never for fast ones.
+- **Jury section** at the top of the demo: every requirement with a button that proves it live.
 - **Real-time 3D version** (separate package), modelled in Blender by script and shown in WebGL, with an automatic fallback to 2D.
 
 ## Accessibility

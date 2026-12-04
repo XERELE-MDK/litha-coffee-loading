@@ -56,6 +56,8 @@ export interface CoffeeLabels {
   progress: string
   /** `{n}` is replaced by the percentage. */
   percent: string
+  /** `{n}` is replaced by the estimated seconds left. */
+  timeLeft: string
   started: string
   /** `{n}` is replaced by 25, 50 or 75. */
   milestone: string
@@ -68,8 +70,10 @@ export interface CoffeeLoaderOptions {
   /** Default: from `<html lang>`, French if it starts with "fr", English otherwise. */
   locale?: 'fr' | 'en'
   labels?: Partial<Omit<CoffeeLabels, 'drinks'>> & { drinks?: Partial<Record<Drink, string>> }
-  /** Funny messages shown in turn while loading; `false` for none. */
-  messages?: string[] | false
+  /** Funny messages shown in turn while loading; `'litha'` for facts about Litha Espresso; `false` for none. */
+  messages?: string[] | 'litha' | false
+  /** With real progress, show an estimate of the time left ("62 % · ≈ 4 s"). Default true. */
+  timeLeft?: boolean
   /** Milliseconds between messages. Default 2600. */
   messageInterval?: number
   theme?: Partial<CoffeeTheme>
@@ -107,6 +111,8 @@ export declare class CoffeeLoader {
   /** 0-100, or null while indeterminate. */
   readonly progress: number | null
   readonly isOpen: boolean
+  /** Estimated seconds left with real progress, or null when unknown. */
+  readonly timeLeft: number | null
   update(options: CoffeeLoaderOptions): this
   start(options?: { progress?: number; message?: string }): this
   setProgress(value: number): this
@@ -123,6 +129,10 @@ export declare class CoffeeLoader {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>
   /** Defaults for every loader created afterwards on this page; constructor options still win. No argument resets. */
   static setDefaults(options?: CoffeeLoaderOptions): typeof CoffeeLoader
+  /** One shared loader for every fetch() slower than `delay` ms (default 400). Returns a function that stops watching. */
+  static watchFetch(
+    options?: CoffeeLoaderOptions & { delay?: number; filter?: (url: string, init?: RequestInit) => boolean },
+  ): () => void
   static wrap<T>(task: Promise<T> | ((loader: CoffeeLoader) => Promise<T>), options?: CoffeeLoaderOptions): Promise<T>
 }
 

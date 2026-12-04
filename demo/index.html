@@ -14,11 +14,41 @@
     <header class="hero">
       <p class="eyebrow">Nuit de l'Info 2026 · Défi Litha Espresso Chartres</p>
       <h1>litha-coffee-loading</h1>
-      <p class="lead">Faites couler le café, pas les performances. Un indicateur de chargement en JavaScript pur, accessible, d'environ 16 Ko.</p>
+      <p class="lead">Faites couler le café, pas les performances. Un indicateur de chargement en JavaScript pur, accessible, d'environ 17 Ko.</p>
       <pre class="install"><code>npm install litha-coffee-loading</code></pre>
+      <p class="hero-links"><a href="#jury-title">Vérifier le défi en 1 minute</a> · <a href="https://xerele-mdk.github.io/bytestorm-litha-coffee-loading-3d/">Version 3D</a> · <a href="https://github.com/XERELE-MDK/litha-coffee-loading/blob/main/docs/GUIDE.fr.md">Mode d'emploi</a></p>
     </header>
 
     <main id="main">
+      <section class="card jury" aria-labelledby="jury-title">
+        <h2 id="jury-title">Pour le jury : chaque exigence, en un clic</h2>
+        <p>Chaque bouton lance la preuve en direct, avec la machine verte Litha et des messages sur Litha Espresso. Le <a href="https://github.com/XERELE-MDK/litha-coffee-loading/blob/main/docs/CHALLENGE.fr.md">dossier du défi</a> détaille tout.</p>
+        <table>
+          <thead><tr><th scope="col">Exigence de l'énoncé</th><th scope="col">Preuve</th></tr></thead>
+          <tbody>
+            <tr><td>Fenêtre modale, machine aux couleurs Litha qui remplit un verre</td><td><button type="button" data-jury="colors">Voir la machine Litha</button></td></tr>
+            <tr><td>Écoulement du café animé</td><td><button type="button" data-jury="pour">Voir le café couler</button></td></tr>
+            <tr><td>Démarrer et arrêter depuis JavaScript</td><td><button type="button" data-jury="startstop"><code>start()</code> puis <code>stop()</code></button></td></tr>
+            <tr><td>Chargement indéterminé</td><td><button type="button" data-jury="indeterminate">Indéterminé</button></td></tr>
+            <tr><td>Vraie progression de 0 à 100 %, avec temps restant</td><td><button type="button" data-jury="progress">0 → 100 %</button></td></tr>
+            <tr><td>Composant JavaScript réutilisable, sans framework</td><td>Zéro dépendance, Shadow DOM, composant web : <a href="https://www.npmjs.com/package/litha-coffee-loading?activeTab=dependencies">dépendances sur npm</a></td></tr>
+            <tr><td>Paquet npm publié</td><td><a href="https://www.npmjs.com/package/litha-coffee-loading">npmjs.com/package/litha-coffee-loading</a></td></tr>
+            <tr><td>Documentation : installer, utiliser, personnaliser</td><td><a href="https://github.com/XERELE-MDK/litha-coffee-loading/blob/main/README.fr.md">README</a> · <a href="https://github.com/XERELE-MDK/litha-coffee-loading/blob/main/docs/GUIDE.fr.md">mode d'emploi</a> (FR et EN)</td></tr>
+            <tr><td>Page de démonstration en ligne</td><td>Vous y êtes.</td></tr>
+            <tr><td>Responsive, accessible, <code>prefers-reduced-motion</code></td><td><button type="button" data-jury="reduced">Animations réduites</button> Réduisez aussi la fenêtre.</td></tr>
+          </tbody>
+        </table>
+        <h3>Pour aller plus loin</h3>
+        <div class="actions">
+          <button type="button" data-jury="drinks" class="ghost">4 boissons</button>
+          <button type="button" data-jury="styles" class="ghost">3 machines × 5 récipients</button>
+          <button type="button" data-jury="watch" class="ghost">Requêtes lentes : <code>watchFetch()</code></button>
+          <button type="button" data-jury="fail" class="ghost">Erreur : le café déborde</button>
+          <a class="button ghost" href="https://xerele-mdk.github.io/bytestorm-litha-coffee-loading-3d/">Version 3D (Blender + WebGL)</a>
+        </div>
+        <p class="log" id="jury-log" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="card" aria-labelledby="try-title">
         <h2 id="try-title">Essayer</h2>
         <form id="options" class="options">
@@ -52,13 +82,19 @@
               <option value="latte">Latte</option>
             </select>
           </label>
+          <label>Messages
+            <select name="messages">
+              <option value="fun">Drôles (défaut)</option>
+              <option value="litha">Faits sur Litha Espresso</option>
+            </select>
+          </label>
           <label>Langue
             <select name="locale">
               <option value="fr">Français</option>
               <option value="en">English</option>
             </select>
           </label>
-          <label>Couleur de la machine <input type="color" name="machine" value="#165c2e" /></label>
+          <label>Couleur de la machine (modern, silver) <input type="color" name="machineColor" value="#165c2e" /></label>
           <label>Couleur du café <input type="color" name="coffee" value="#3a2114" /></label>
           <label>Thème de la fenêtre
             <select name="colorScheme">
@@ -89,8 +125,11 @@
 const loader = new CoffeeLoader({ drink: 'cappuccino' })
 
 loader.start()           // durée indéterminée
-loader.setProgress(42)   // vraie progression, 0 à 100
+loader.setProgress(42)   // vraie progression, 0 à 100 (affiche le temps restant)
 await loader.done()      // verre plein, puis la fenêtre se ferme
+
+// ou une seule ligne pour toutes les requêtes lentes de l'application
+CoffeeLoader.watchFetch({ delay: 400, messages: 'litha' })
 
 // ou en une ligne autour d'une promesse
 const data = await CoffeeLoader.wrap(fetch('/api/data').then((r) => r.json()))</code></pre>

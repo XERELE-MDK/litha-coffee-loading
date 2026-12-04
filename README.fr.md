@@ -3,7 +3,7 @@
 *Français · [English](README.md)*
 
 **Faites couler le café, pas les performances.** Une fenêtre de chargement où une machine Litha Espresso remplit un verre pendant que votre application charge.
-JavaScript pur, sans framework, sans dépendance, environ **16 Ko gzippé**. Réalisé pour la Nuit de l'Info 2026, défi Litha Espresso Chartres.
+JavaScript pur, sans framework, sans dépendance, environ **17 Ko gzippé**. Réalisé pour la Nuit de l'Info 2026, défi Litha Espresso Chartres.
 
 - Chargement indéterminé **et** vraie progression de 0 à 100 %
 - Quatre boissons : espresso, café long, cappuccino, latte, avec surface qui ondule, vapeur pendant le versement, dernières gouttes et latte art
@@ -55,6 +55,12 @@ Un téléchargement avec vraie progression (utilise l'en-tête `Content-Length`)
 const response = await loader.fetch('/gros-fichier.zip')
 ```
 
+Une ligne pour toutes les requêtes lentes de votre application (seules celles de plus de 400 ms affichent le chargeur) :
+
+```js
+const unwatch = CoffeeLoader.watchFetch({ delay: 400, messages: 'litha' })
+```
+
 ## Options
 
 | Option | Type | Défaut | Description |
@@ -62,7 +68,8 @@ const response = await loader.fetch('/gros-fichier.zip')
 | `drink` | `'espresso' \| 'lungo' \| 'cappuccino' \| 'latte'` | `'espresso'` | Forme du verre et couches |
 | `locale` | `'fr' \| 'en'` | depuis `<html lang>` | Langue des textes intégrés |
 | `labels` | objet | — | Remplace n'importe quel texte (`title`, `ready`, `readyHint`, `failed`, `drink`, `close`, `cancel`, `progress`, `percent`, `started`, `milestone`, `drinks`) |
-| `messages` | `string[] \| false` | messages humoristiques | Affichés à tour de rôle pendant le chargement ; `false` pour aucun |
+| `messages` | `string[] \| 'litha' \| false` | messages humoristiques | Affichés à tour de rôle pendant le chargement ; `'litha'` pour des faits publiés par Litha Espresso (torréfaction maison, torréfacteur à granulés de bois, café transporté à la voile…) ; `false` pour aucun |
+| `timeLeft` | booléen | `true` | Avec une vraie progression, affiche une estimation du temps restant (« 62 % · ≈ 4 s ») |
 | `messageInterval` | nombre (ms) | `2600` | Temps entre deux messages |
 | `theme` | objet | couleurs Litha | N'importe quelle couleur ou la police, voir plus bas |
 | `brand` | `string \| false` | `'LITHA\nESPRESSO'` | Texte sur la machine, `\n` pour une deuxième ligne |
@@ -130,8 +137,9 @@ Le composant web accepte les mêmes valeurs en attributs : `<litha-coffee-loadin
 | `destroy()` | Retire tout de la page |
 | `CoffeeLoader.wrap(promiseOrFn, options?)` | Chargement ponctuel autour d'une promesse, nettoyé ensuite |
 | `CoffeeLoader.setDefaults(options?)` | Valeurs par défaut pour tous les chargeurs créés ensuite sur la page ; sans argument, réinitialise |
+| `CoffeeLoader.watchFetch({ delay?, filter?, ...options })` | Un chargeur partagé pour chaque `fetch()` plus long que `delay` ms (400) ; renvoie une fonction qui arrête la surveillance |
 
-En lecture seule : `state` (`'idle' | 'loading' | 'ready' | 'error'`), `progress` (0-100 ou `null`), `isOpen`.
+En lecture seule : `state` (`'idle' | 'loading' | 'ready' | 'error'`), `progress` (0-100 ou `null`), `timeLeft` (secondes ou `null`), `isOpen`.
 
 Événements : `start`, `progress` (valeur), `done`, `error` (message), `cancel`, `stop`, `close`, `destroy`.
 

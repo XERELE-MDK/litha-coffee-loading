@@ -3,7 +3,7 @@
 *English · [Français](README.fr.md)*
 
 **Brew the coffee, not the performance.** A loading modal where a Litha Espresso machine fills a glass while your app loads.
-Plain JavaScript, no framework, no dependency, about **16 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
+Plain JavaScript, no framework, no dependency, about **17 KB gzipped**. Built for the Nuit de l'Info 2026, Litha Espresso Chartres challenge.
 
 - Indeterminate loading **and** real progress from 0 to 100 %
 - Four drinks: espresso, lungo, cappuccino, latte, with a rippling surface, steam while pouring, last drops and latte art
@@ -55,6 +55,12 @@ A download with real progress (uses the `Content-Length` header):
 const response = await loader.fetch('/big-file.zip')
 ```
 
+One line for every slow request of your app (only requests slower than 400 ms show the loader):
+
+```js
+const unwatch = CoffeeLoader.watchFetch({ delay: 400, messages: 'litha' })
+```
+
 ## Options
 
 | Option | Type | Default | Description |
@@ -62,7 +68,8 @@ const response = await loader.fetch('/big-file.zip')
 | `drink` | `'espresso' \| 'lungo' \| 'cappuccino' \| 'latte'` | `'espresso'` | Glass shape and layers |
 | `locale` | `'fr' \| 'en'` | from `<html lang>` | Language of the built-in texts |
 | `labels` | object | — | Override any text (`title`, `ready`, `readyHint`, `failed`, `drink`, `close`, `cancel`, `progress`, `percent`, `started`, `milestone`, `drinks`) |
-| `messages` | `string[] \| false` | funny messages | Shown in turn while loading; `false` for none |
+| `messages` | `string[] \| 'litha' \| false` | funny messages | Shown in turn while loading; `'litha'` for facts published by Litha Espresso (in-house roasting, wood-pellet roaster, coffee shipped by sail…); `false` for none |
+| `timeLeft` | boolean | `true` | With real progress, shows an estimate of the time left ("62% · ≈ 4s") |
 | `messageInterval` | number (ms) | `2600` | Time between messages |
 | `theme` | object | Litha colours | Any colour or the font, see below |
 | `brand` | `string \| false` | `'LITHA\nESPRESSO'` | Text on the machine, `\n` for a second line |
@@ -130,8 +137,9 @@ The web component takes the same values as attributes: `<litha-coffee-loading ma
 | `destroy()` | Removes everything from the page |
 | `CoffeeLoader.wrap(promiseOrFn, options?)` | One-off loader around a promise, cleaned up afterwards |
 | `CoffeeLoader.setDefaults(options?)` | Defaults for every loader created afterwards on the page; no argument resets |
+| `CoffeeLoader.watchFetch({ delay?, filter?, ...options })` | One shared loader for every `fetch()` slower than `delay` ms (400); returns a function that stops watching |
 
-Read-only: `state` (`'idle' | 'loading' | 'ready' | 'error'`), `progress` (0-100 or `null`), `isOpen`.
+Read-only: `state` (`'idle' | 'loading' | 'ready' | 'error'`), `progress` (0-100 or `null`), `timeLeft` (seconds or `null`), `isOpen`.
 
 Events: `start`, `progress` (value), `done`, `error` (message), `cancel`, `stop`, `close`, `destroy`.
 

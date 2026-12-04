@@ -115,7 +115,7 @@ CoffeeLoader.setDefaults({ machine: 'classic', cup: 'cup', drink: 'espresso' })
 
 | Situation | Choice |
 |---|---|
-| Public website, mobile, slow connection, eco-design | **2D** `litha-coffee-loading` (~16 KB, no dependency) |
+| Public website, mobile, slow connection, eco-design | **2D** `litha-coffee-loading` (~17 KB, no dependency) |
 | App already using three.js, showcase, trade-show kiosk | **3D** `bytestorm-litha-coffee-loading-3d` (shows 2D first, then loads three.js and the models) |
 | Not sure | 2D: 3D adds nothing if loading lasts under a second |
 
@@ -143,7 +143,9 @@ A nod to the waiting time: **espresso** for a short wait, **lungo** for a long o
 
 | Question | Recommendation |
 |---|---|
-| Known duration? | Yes → `setProgress()`; no → keep indeterminate (the glass never looks finished too early) |
+| Known duration? | Yes → `setProgress()` (the time left shows by itself; `timeLeft: false` hides it); no → keep indeterminate (the glass never looks finished too early) |
+| Many requests across the app? | `CoffeeLoader.watchFetch()` once at startup instead of a loader per call |
+| Which messages? | Funny ones for a general audience; `messages: 'litha'` on a Litha Espresso site or for the partner demo |
 | Under 400 ms of waiting? | Show nothing: a flashing loader hurts more than it helps |
 | Should users be able to cancel? | `cancelable: true` and listen to the `cancel` event to abort your request |
 | Auto-close? | Keep `autoClose: true`; `false` only if the result must be read before going on |

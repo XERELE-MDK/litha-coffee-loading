@@ -11,6 +11,7 @@ export const LABELS = {
     cancel: 'Annuler',
     progress: 'Progression du chargement',
     percent: '{n} %',
+    timeLeft: '≈ {n} s',
     started: 'Chargement en cours.',
     milestone: 'Chargement : {n} %.',
     drinks: { espresso: 'Espresso', lungo: 'Café long', cappuccino: 'Cappuccino', latte: 'Latte' },
@@ -25,6 +26,7 @@ export const LABELS = {
     cancel: 'Cancel',
     progress: 'Loading progress',
     percent: '{n}%',
+    timeLeft: '≈ {n}s',
     started: 'Loading.',
     milestone: 'Loading: {n}%.',
     drinks: { espresso: 'Espresso', lungo: 'Lungo', cappuccino: 'Cappuccino', latte: 'Latte' },
@@ -55,6 +57,34 @@ export const MESSAGES = {
     'Waking up the developers…',
     'Roasting the pixels…',
     'The cache is on a coffee break, hang on…',
+  ],
+}
+
+// `messages: 'litha'`: facts published by Litha Espresso on litha-espresso.fr, in our own words.
+export const LITHA_MESSAGES = {
+  fr: [
+    'Litha torréfie son café elle-même, de façon artisanale…',
+    'Recettes co-créées avec un torréfacteur Meilleur Ouvrier de France…',
+    'Torréfaction au granulé de bois : bien moins de CO₂…',
+    'Granulés issus de déchets d’entreprises locales…',
+    'Premiers cafés de Colombie arrivés en cargo à voile…',
+    'Chaque lot : courbe de torréfaction et échantillon gardé…',
+    'Dégustation des lots chaque vendredi…',
+    'Machine installée, entretenue et prêtée en cas de panne…',
+    'Analyse du cycle de vie d’une tasse, lancée en 2020…',
+    'Livraison et entretien en Eure-et-Loir par l’agence de Chartres…',
+  ],
+  en: [
+    'Litha roasts its own coffee, the artisanal way…',
+    'Recipes co-created with a Meilleur Ouvrier de France roaster…',
+    'Roasted on wood pellets: far less CO₂…',
+    'Pellets made from local companies’ waste…',
+    'First Colombian coffees shipped by sailing cargo…',
+    'Every batch: a logged roast curve and a kept sample…',
+    'Batches cupped every Friday…',
+    'Machine installed, serviced, and lent while yours is repaired…',
+    'Life-cycle analysis of a cup, started in 2020…',
+    'Delivery and service across Eure-et-Loir from the Chartres agency…',
   ],
 }
 

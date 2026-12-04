@@ -318,6 +318,51 @@ describe('CoffeeLoader', () => {
     l.destroy()
     expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
   })
+
+  it("messages: 'litha' shows facts about Litha Espresso in the right language", () => {
+    const l = make({ messages: 'litha', locale: 'en' }).start()
+    expect(parts(l).message).toMatch(/Litha/)
+    const fr = make({ messages: 'litha' }).start()
+    expect(parts(fr).message).toMatch(/torréfie/)
+  })
+
+  it('estimates the time left from the real progress speed', () => {
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const l = make().start({ progress: 0 })
+    expect(l.timeLeft).toBeNull()
+    for (const p of [10, 20, 30, 40]) {
+      now += 500
+      l.setProgress(p)
+    }
+    expect(l.timeLeft).toBe(3) // 20 %/s, 60 % left
+    expect(parts(l).root.querySelector('.lcl-percent').textContent).toBe('40 % · ≈ 3 s')
+    const off = make({ timeLeft: false }).start({ progress: 0 })
+    now += 500
+    off.setProgress(50)
+    now += 500
+    off.setProgress(60)
+    expect(off.timeLeft).toBeNull()
+    vi.restoreAllMocks()
+  })
+
+  it('watchFetch() shows one loader only for slow requests, then restores fetch', async () => {
+    const original = vi.fn((url) => wait(url === '/slow' ? 60 : 1).then(() => new Response('ok')))
+    vi.stubGlobal('fetch', original)
+    const unwatch = CoffeeLoader.watchFetch({ delay: 20, closeDelay: 5, locale: 'en' })
+    await fetch('/fast')
+    expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
+    const a = fetch('/slow')
+    const b = fetch('/slow')
+    await wait(35)
+    const host = document.querySelector('[data-litha-coffee-loading]')
+    expect(host.shadowRoot.querySelector('dialog').dataset.state).toBe('loading')
+    await Promise.all([a, b])
+    expect(host.shadowRoot.querySelector('dialog').dataset.state).toBe('ready')
+    unwatch()
+    expect(globalThis.fetch).toBe(original)
+    expect(document.querySelector('[data-litha-coffee-loading]')).toBeNull()
+  })
 })
 
 describe('machine and cup styles', () => {

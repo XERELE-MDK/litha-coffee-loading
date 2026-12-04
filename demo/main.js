@@ -14,11 +14,16 @@ const options = () => {
     cup: data.get('cup'),
     drink: data.get('drink'),
     locale: data.get('locale'),
+    messages: data.get('messages') === 'litha' ? 'litha' : undefined,
     sound: data.has('sound'),
     cancelable: data.has('cancelable'),
     reducedMotion: data.has('reducedMotion') ? true : 'auto',
     colorScheme: data.get('colorScheme'),
-    theme: { machine: data.get('machine'), coffee: data.get('coffee') },
+    // The machine colour only applies once changed, so each machine keeps its own look by default.
+    theme: {
+      ...(form.elements.machineColor.value !== form.elements.machineColor.defaultValue && { machine: data.get('machineColor') }),
+      coffee: data.get('coffee'),
+    },
   }
 }
 
@@ -103,3 +108,110 @@ document.getElementById('wc-open').addEventListener('click', async () => {
   if (wc.hasAttribute('open')) wc.setAttribute('ready', '')
 })
 wc.addEventListener('coffee-close', () => say('Composant web : événement « coffee-close ».'))
+
+// ---------------------------------------------------------------- jury section
+const juryLog = document.getElementById('jury-log')
+const jurySay = (text) => {
+  juryLog.textContent = text
+}
+const litha = { machine: 'classic', messages: 'litha', locale: 'fr', closeDelay: 1400 }
+const jury = new CoffeeLoader(litha)
+const run = async (opts, steps) => {
+  jury.update({ ...litha, reducedMotion: 'auto', drink: 'espresso', cup: 'glass', ...opts })
+  await steps()
+}
+const fill = async (step = 4, delay = 150) => {
+  jury.start({ progress: 0 })
+  for (let p = 0; p <= 100 && jury.state === 'loading'; p += step) {
+    jury.setProgress(p)
+    await wait(delay)
+  }
+  if (jury.state === 'loading') await jury.done()
+}
+
+const juryDemos = {
+  colors: () => run({ drink: 'lungo' }, () => fill(3, 120)),
+  pour: () => run({ machine: 'modern', drink: 'cappuccino' }, () => fill(2, 110)),
+  startstop: () =>
+    run({}, async () => {
+      jurySay('loader.start()… puis loader.stop() 2,5 s plus tard.')
+      jury.start()
+      await wait(2500)
+      jury.stop()
+      jurySay('loader.stop() : fermé.')
+    }),
+  indeterminate: () =>
+    run({ drink: 'latte' }, async () => {
+      jurySay('Sans progression connue, le verre monte lentement sans jamais paraître fini trop tôt.')
+      jury.start()
+      await wait(5000)
+      if (jury.state === 'loading') await jury.done()
+    }),
+  progress: () =>
+    run({ machine: 'silver', cup: 'mug' }, async () => {
+      jurySay('setProgress() à vitesse réelle : le temps restant est estimé (« 40 % · ≈ 3 s »).')
+      await fill(2, 120)
+    }),
+  reduced: () =>
+    run({ reducedMotion: true }, async () => {
+      jurySay('Animations réduites : pas d’écoulement ni de vapeur animés, mise à jour 4 fois par seconde.')
+      await fill(5, 200)
+    }),
+  drinks: () =>
+    run({}, async () => {
+      for (const drink of ['espresso', 'lungo', 'cappuccino', 'latte']) {
+        jury.update({ drink })
+        jurySay(`Boisson : ${drink}`)
+        jury.start({ progress: 0 })
+        for (let p = 0; p <= 100 && jury.state === 'loading'; p += 10) {
+          jury.setProgress(p)
+          await wait(90)
+        }
+        if (jury.state !== 'loading') return
+      }
+      await jury.done()
+    }),
+  styles: () =>
+    run({}, async () => {
+      const combos = [
+        ['classic', 'glass'], ['modern', 'glass'], ['modern', 'cup'], ['silver', 'mug'], ['silver', 'ribbed'], ['modern', 'latte'],
+      ]
+      jury.start({ progress: 70 })
+      for (const [machine, cup] of combos) {
+        if (jury.state !== 'loading') return
+        jury.update({ machine, cup })
+        jurySay(`machine: '${machine}', cup: '${cup}'`)
+        await wait(1100)
+      }
+      await jury.done()
+    }),
+  watch: async () => {
+    jurySay('CoffeeLoader.watchFetch() : la requête rapide ne montre rien, la lente ouvre le chargeur.')
+    const realFetch = window.fetch
+    window.fetch = (url) => wait(String(url).includes('slow') ? 3000 : 100).then(() => new Response('{}'))
+    const unwatch = CoffeeLoader.watchFetch({ ...litha, delay: 400 })
+    try {
+      await fetch('/api/fast')
+      jurySay('Requête rapide (100 ms) : aucun chargeur. Requête lente (3 s) en cours…')
+      await fetch('/api/slow')
+      jurySay('Requête lente terminée : chargeur fermé automatiquement.')
+      await wait(1600)
+    } finally {
+      unwatch()
+      window.fetch = realFetch
+    }
+  },
+  fail: () =>
+    run({}, async () => {
+      jury.start()
+      await wait(1800)
+      jury.fail('Le serveur ne répond pas, réessayez.')
+    }),
+}
+
+document.querySelectorAll('[data-jury]').forEach((button) => {
+  button.addEventListener('click', () => {
+    jurySay('')
+    juryDemos[button.dataset.jury]().catch((err) => jurySay(`Erreur : ${err.message}`))
+  })
+})

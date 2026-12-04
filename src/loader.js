@@ -2,7 +2,7 @@ import { DRINKS } from './drinks.js'
 import { classicSvg, placeClassic } from './classic.js'
 import { CUPS, MACHINES, machineSvg, placeMachine } from './machine.js'
 import { closeupSvg, placeCloseup } from './closeup.js'
-import { fill, LABELS, MESSAGES } from './messages.js'
+import { fill, LABELS, LITHA_MESSAGES, MESSAGES } from './messages.js'
 import { createSound } from './sound.js'
 import { CSS, themeVars } from './styles.js'
 
@@ -10,7 +10,8 @@ const DEFAULTS = {
   drink: 'espresso',
   locale: undefined, // 'fr' | 'en'; defaults to <html lang>
   labels: {},
-  messages: undefined, // array of strings, or false for none
+  messages: undefined, // array of strings, 'litha' for facts about Litha Espresso, or false for none
+  timeLeft: true, // with real progress, show an estimate of the time left ("62 % · ≈ 4 s")
   messageInterval: 2600,
   theme: {},
   brand: 'LITHA\nESPRESSO',
@@ -75,6 +76,14 @@ export class CoffeeLoader {
     return this._progress
   }
 
+  /** Estimated seconds left with real progress (rounded, at least 1), or null when unknown. */
+  get timeLeft() {
+    const e = this._eta
+    if (!this._opts.timeLeft || !e?.rate || this._progress == null || this._progress >= 100) return null
+    if (performance.now() - e.t0 < 800) return null
+    return Math.max(1, Math.round((100 - this._progress) / e.rate))
+  }
+
   get isOpen() {
     return this._state !== 'idle'
   }
@@ -111,6 +120,7 @@ export class CoffeeLoader {
     this._customMessage = message
     this._messageIndex = 0
     this._lastMilestone = 0
+    this._eta = null
     this._open()
     this._dialog.dataset.state = 'loading'
     this._dialog.dataset.mode = 'indeterminate'
@@ -135,6 +145,7 @@ export class CoffeeLoader {
     if (this._state !== 'loading') this.start()
     if (!this._dialog) return this
     const p = clamp(n, 0, 100)
+    this._trackRate(p)
     this._progress = p
     this._target = p / 100
     this._dialog.dataset.mode = 'determinate'
@@ -295,6 +306,37 @@ export class CoffeeLoader {
     return CoffeeLoader
   }
 
+  /**
+   * Shows one shared loader whenever fetch() requests take longer than `delay` ms (default 400),
+   * and closes it when they have all finished. Returns a function that stops watching.
+   *   const unwatch = CoffeeLoader.watchFetch({ delay: 500, drink: 'lungo' })
+   */
+  static watchFetch({ delay = 400, filter, ...options } = {}) {
+    if (typeof globalThis.fetch !== 'function') return () => {}
+    const original = globalThis.fetch
+    const loader = new CoffeeLoader(options)
+    let pending = 0
+    let timer = null
+    const settle = () => {
+      if (--pending > 0) return
+      clearTimeout(timer)
+      timer = null
+      if (loader.state === 'loading') loader.done()
+    }
+    const watched = function (input, init) {
+      const url = typeof input === 'string' ? input : input?.url ?? String(input)
+      if (filter && !filter(url, init)) return original.call(this, input, init)
+      if (++pending === 1 && loader.state !== 'loading') timer ??= setTimeout(() => pending > 0 && loader.start(), delay)
+      return original.call(this, input, init).finally(settle)
+    }
+    globalThis.fetch = watched
+    return () => {
+      if (globalThis.fetch === watched) globalThis.fetch = original
+      clearTimeout(timer)
+      loader.destroy()
+    }
+  }
+
   /** One-liner: `await CoffeeLoader.wrap(fetchData(), { drink: 'lungo' })`. A function receives the loader. */
   static wrap(task, options) {
     const loader = new CoffeeLoader(options)
@@ -312,7 +354,24 @@ export class CoffeeLoader {
     this._opts = opts
     this._locale = locale
     this._labels = { ...LABELS[locale], ...opts.labels, drinks: { ...LABELS[locale].drinks, ...opts.labels?.drinks } }
-    this._messages = opts.messages === false ? [] : Array.isArray(opts.messages) ? opts.messages : MESSAGES[locale]
+    this._messages =
+      opts.messages === false ? [] : Array.isArray(opts.messages) ? opts.messages : (opts.messages === 'litha' ? LITHA_MESSAGES : MESSAGES)[locale]
+  }
+
+  // Smoothed progress speed (percent per second), for the time-left estimate.
+  _trackRate(p) {
+    const now = performance.now()
+    const e = this._eta
+    if (!e || p < e.p) {
+      this._eta = { t0: now, t: now, p, rate: 0 }
+      return
+    }
+    const dt = (now - e.t) / 1000
+    if (dt < 0.1) return
+    const r = (p - e.p) / dt
+    e.rate = e.rate ? e.rate * 0.7 + r * 0.3 : r
+    e.t = now
+    e.p = p
   }
 
   _reducedMotion() {
@@ -407,7 +466,8 @@ export class CoffeeLoader {
     bar.setAttribute('aria-valuetext', fill(this._labels.percent, n))
     bar.setAttribute('aria-busy', String(this._state === 'loading'))
     fillEl.style.width = `${this._progress}%`
-    percent.textContent = fill(this._labels.percent, n)
+    const left = this._state === 'loading' ? this.timeLeft : null
+    percent.textContent = fill(this._labels.percent, n) + (left ? ` · ${fill(this._labels.timeLeft, left)}` : '')
     if (screen) screen.textContent = this._state === 'ready' ? '✓' : `${n}%`
   }
 

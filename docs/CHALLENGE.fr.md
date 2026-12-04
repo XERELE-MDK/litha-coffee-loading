@@ -26,9 +26,9 @@ Transformer un temps de chargement en pause-café : un indicateur de chargement 
 | Déclencher et arrêter le loader depuis JavaScript | `start()`, `stop()`, `done()`, `fail()`, `close()`, plus `track(promise)`, `fetch()` et `CoffeeLoader.wrap()` | README, section *Methods* ; démo |
 | Chargement à durée indéterminée **et** progression réelle 0-100 % | Sans `setProgress()`, le verre monte doucement sans jamais paraître fini trop tôt ; avec, il suit la vraie valeur. `loader.fetch()` lit la vraie progression d'un téléchargement | Démo : « Chargement indéterminé », « Progression réelle », « Téléchargement avec `loader.fetch()` » |
 | Composant JavaScript autonome, indépendant de tout framework | Aucune dépendance ; styles isolés dans un Shadow DOM ; plus un composant web standard `<litha-coffee-loading>` | `npm ls` : zéro dépendance |
-| Paquet npm installable et publié | `npm install litha-coffee-loading` (version 1.4.1) ; formats ES module et UMD/CDN, types TypeScript | `npm view litha-coffee-loading` |
+| Paquet npm installable et publié | `npm install litha-coffee-loading` (version 1.5.0) ; formats ES module et UMD/CDN, types TypeScript | `npm view litha-coffee-loading` |
 | Documentation : installation, utilisation, personnalisation | README anglais et français, mode d'emploi, guide des choix | Liens ci-dessus |
-| Page web de démonstration en ligne | Page de démo complète (toutes les options, code d'exemple) | Lien « Démo en ligne » |
+| Page web de démonstration en ligne | Page de démo complète (toutes les options, code d'exemple), avec une section jury qui prouve chaque exigence en un clic | Lien « Démo en ligne » |
 | Interface responsive et accessible, `prefers-reduced-motion` | Testé jusqu'à 293 px de large ; voir la section Accessibilité | Réduire la fenêtre ; activer « réduire les animations » du système |
 
 ## Pistes « pour aller plus loin »
@@ -38,15 +38,18 @@ Transformer un temps de chargement en pause-café : un indicateur de chargement 
 | Plusieurs boissons | ✅ espresso, café long, cappuccino, latte, chacun avec ses couches |
 | Personnalisation des couleurs et des messages | ✅ option `theme` (toutes les couleurs), `labels`, `messages`, `brand`, `logo` |
 | Effets visuels : vapeur, mousse, grains | ✅ vapeur pendant et après le versement, crème marbrée, mousse, latte art, surface qui ondule, gouttes, flaque en cas d'erreur |
-| Messages humoristiques | ✅ dix messages FR et EN qui défilent (« Mouture des octets… ») |
+| Messages humoristiques | ✅ dix messages FR et EN qui défilent (« Mouture des octets… »), ou `messages: 'litha'` : des faits publiés par Litha Espresso (torréfaction maison, torréfacteur à granulés de bois, café transporté à la voile), reformulés par nous |
 | Ambiance sonore facultative, désactivée par défaut | ✅ `sound: true` ; son synthétisé (aucun fichier audio) |
 | Intégration React, Vue.js, Angular… | ✅ composant web utilisable partout, exemples React, Vue, Angular, Svelte dans le mode d'emploi |
-| Tests automatisés | ✅ 44 tests (2D) + 17 tests (3D), lancés avant chaque publication |
-| Optimiser le poids et limiter la consommation | ✅ ~16 Ko gzippé sans dépendance ; animation arrêtée dès la fermeture ; 4 mises à jour/s en mode animations réduites |
+| Tests automatisés | ✅ 47 tests (2D) + 17 tests (3D), lancés avant chaque publication |
+| Optimiser le poids et limiter la consommation | ✅ ~17 Ko gzippé sans dépendance ; animation arrêtée dès la fermeture ; 4 mises à jour/s en mode animations réduites |
 
 Et au-delà de l'énoncé :
 - **Styles au choix** : 3 machines (moderne, argentée, classique verte) et 5 récipients (verre double paroi, verre strié, mug, tasse et soucoupe, tasse latte), un style différent possible sur chaque page (`CoffeeLoader.setDefaults`).
 - **Mode sombre** automatique.
+- **Temps restant** estimé d'après la vitesse réelle (« 62 % · ≈ 4 s »).
+- **`CoffeeLoader.watchFetch()`** : une ligne affiche le chargeur pour chaque requête lente d'une application, jamais pour les rapides.
+- **Section jury** en haut de la démo : chaque exigence avec un bouton qui la prouve en direct.
 - **Version 3D temps réel** (paquet séparé), modélisée dans Blender par script et affichée en WebGL, avec retour automatique à la 2D.
 
 ## Accessibilité
